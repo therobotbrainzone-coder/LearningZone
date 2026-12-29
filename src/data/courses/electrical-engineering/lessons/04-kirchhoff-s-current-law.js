@@ -1,0 +1,3 @@
+export default {t:"Kirchhoff's current law",read:`<p>At a circuit node, charge does not build up in an ideal steady circuit. Kirchhoff's current law says the total current entering a node equals the total current leaving it.</p><pre>current in = current out</pre><p>Choose one direction as positive and keep the signs consistent.</p>`,
+q:[["At a node, 2 A and 3 A enter while 4 A leaves. How much current must also leave?",["1 A","5 A","9 A"],0,"Five amps enter, so one more amp must leave to balance the node."],["What does Kirchhoff's current law conserve?",["Charge","Resistance","Power"],0,"The rule comes from conservation of electric charge."]],
+task:"At a node, 2 A and 3 A enter, and 4 A leaves. How many amps must the other outgoing branch carry?",ans:1};

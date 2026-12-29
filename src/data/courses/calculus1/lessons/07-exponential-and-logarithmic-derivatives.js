@@ -1,0 +1,3 @@
+export default {t:"Exponential and logarithmic derivatives",read:`<p>The derivative of <code>eˣ</code> is <code>eˣ</code>, and the derivative of <code>ln(x)</code> is <code>1/x</code> for positive x. If the input is a function, multiply by its derivative using the chain rule.</p><pre>d/dx e^(2x) = 2e^(2x)</pre>`,
+q:[["What is the derivative of `ln(x)`?",["`x`","`1/x`","`ln(x)/x`"],1,"The natural logarithm differentiates to the reciprocal of its input."],["What is the derivative of `e^(3x)`?",["`e^(3x)`","`3e^(3x)`","`3x e^(3x)`"],1,"The chain rule contributes the derivative of 3x, which is 3."]],
+task:"If `f(x) = e^(2x)`, what is `f'(0)`? Use `e⁰ = 1`.",ans:2};

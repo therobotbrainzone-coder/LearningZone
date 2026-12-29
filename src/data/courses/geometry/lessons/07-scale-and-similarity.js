@@ -1,0 +1,3 @@
+export default {t:"Scale and similarity",read:`<p>Similar shapes have the same angles and proportional corresponding side lengths. A scale factor tells how much each length changes: multiply a known side by that factor to find its match.</p><p>Area changes by the square of the length scale factor.</p>`,
+q:[["A shape is enlarged by scale factor 3. How does a corresponding length change?",["It triples","It becomes nine times as long","It stays the same"],0,"Multiply each length by the scale factor."],["If lengths double, by what factor does area change?",["2","4","8"],1,"Area scales by the square: 2² = 4."]],
+task:"A 4 cm side on a small similar shape corresponds to 10 cm on a large one. If another small side is 6 cm, what is its matching large side in cm?",ans:15};

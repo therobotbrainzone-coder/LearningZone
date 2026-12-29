@@ -1,0 +1,3 @@
+export default {t:"Capacitance and stored charge",read:`<p>A capacitor stores separated electric charge. Capacitance measures charge per volt: <code>Q = C × V</code>, where Q is charge, C is capacitance, and V is voltage.</p><p>For example, 1 microfarad at 1 volt stores 1 microcoulomb.</p>`,
+q:[["What does capacitance measure?",["Charge per volt","Current per ohm","Energy per second"],0,"Capacitance is the amount of charge stored for each volt across the capacitor."],["A 2 μF capacitor is at 3 V. How much charge is stored?",["1.5 μC","5 μC","6 μC"],2,"Q = C × V = 2 μF × 3 V = 6 μC."]],
+task:"A `220 μF` capacitor is charged to 5 V. How many microcoulombs of charge does it store?",ans:1100};

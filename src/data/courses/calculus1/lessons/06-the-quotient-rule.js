@@ -1,0 +1,3 @@
+export default {t:"The quotient rule",read:`<p>For a quotient, use <code>(u/v)' = (u'v − uv')/v²</code>. Keep the order of the subtraction: derivative of the top times the bottom, minus the top times derivative of the bottom.</p><p>The original denominator is squared.</p>`,
+q:[["In the quotient rule, what is the denominator of the derivative?",["`v`","`v²`","`v'`"],1,"The original denominator is squared."],["What is the derivative of `(x + 2)/(x + 1)`?",["`1/(x + 1)²`","`−1/(x + 1)²`","`1/(x + 1)`"],1,"The numerator is `(x + 1) − (x + 2) = −1`, over `(x + 1)²`."]],
+task:"For `f(x) = (x + 2)/(x + 1)`, find `f'(1)`.",ans:-0.25};

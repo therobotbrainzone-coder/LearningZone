@@ -1,0 +1,3 @@
+export default {t:"The product rule",read:`<p>For a product of changing functions, differentiate one factor at a time: <code>(uv)' = u'v + uv'</code>. Both terms matter; multiplying the two derivatives is not the rule.</p><pre>f(x) = x²(x + 4)\nf'(x) = 2x(x + 4) + x²</pre>`,
+q:[["What is the derivative of `x²(x + 1)`?",["`2x(x + 1) + x²`","`2x + 1`","`2x²(x + 1)`"],0,"Differentiate the first factor and keep the second, then keep the first and differentiate the second."],["How many terms appear in the product rule?",["One","Two","Three"],1,"There is one term for differentiating each factor."]],
+task:"For `f(x) = x²(x + 4)`, find `f'(1)`.",ans:11};

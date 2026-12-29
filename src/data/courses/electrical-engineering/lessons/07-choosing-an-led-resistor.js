@@ -1,0 +1,3 @@
+export default {t:"Choosing an LED resistor",read:`<p>An LED needs a current-limiting resistor in series. The resistor takes the remaining voltage, so use <code>R = (Vsupply − VLED)/I</code>.</p><p>Convert milliamps to amps before using the formula. This simple estimate assumes the LED's forward voltage is known.</p>`,
+q:[["A 5 V supply feeds a 2 V LED at 10 mA. What resistor is needed?",["30 Ω","300 Ω","700 Ω"],1,"The resistor drops 3 V; 3 V ÷ 0.01 A = 300 Ω."],["Why put a resistor in series with an LED?",["To limit current","To increase the supply voltage","To make the LED store charge"],0,"The resistor limits current to a safer operating value."]],
+task:"A 9 V supply feeds an LED with a 3 V drop at 20 mA. What series resistance is needed in ohms?",ans:300};

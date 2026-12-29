@@ -1,0 +1,3 @@
+export default {t:"The coordinate plane",read:`<p>A point is written <code>(x, y)</code>: move horizontally by x, then vertically by y. Points with the same y-coordinate lie on a horizontal line, so their distance is the absolute difference of their x-coordinates.</p><p>For points with the same x-coordinate, compare their y-coordinates instead.</p>`,
+q:[["What is the horizontal distance from (2, 5) to (8, 5)?",["3","6","10"],1,"The y-values match, so the distance is |8 − 2| = 6."],["Which coordinate changes when moving straight up or down?",["x","y","Both always"],1,"Vertical movement changes y while x stays fixed."]],
+task:"Find the horizontal distance between (2, 3) and (8, 3).",ans:6};

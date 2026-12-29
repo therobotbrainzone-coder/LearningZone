@@ -1,0 +1,3 @@
+export default {t:"RC time constants",read:`<p>In a resistor-capacitor circuit, the time constant is <code>τ = R × C</code>. After one time constant, a charging capacitor has completed about 63% of its voltage change.</p><p>Use ohms and farads to get seconds. A larger resistor or capacitor makes the response slower.</p>`,
+q:[["What is the RC time constant formula?",["`τ = R/C`","`τ = R × C`","`τ = C/R`"],1,"Multiply resistance by capacitance."],["After one time constant, about what fraction of a charge voltage change is complete?",["37%","63%","100%"],1,"For an ideal charging RC circuit it is about 63%."]],
+task:"Find the time constant for `4.7 kΩ` and `100 μF`. Give the answer in seconds.",ans:0.47};

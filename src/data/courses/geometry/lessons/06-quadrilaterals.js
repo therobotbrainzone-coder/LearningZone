@@ -1,0 +1,3 @@
+export default {t:"Quadrilaterals",read:`<p>A quadrilateral has four sides. Its interior angles add to <b>360°</b>. A rectangle has four right angles; a parallelogram has two pairs of parallel opposite sides; a square is both a rectangle and a rhombus.</p><p>Use the angle sum to find a missing interior angle.</p>`,
+q:[["What is the sum of the interior angles of a quadrilateral?",["180°","270°","360°"],2,"A four-sided polygon has an interior angle sum of 360°."],["Which shape has four right angles?",["Rectangle","Triangle","Trapezoid only"],0,"A rectangle has four 90° interior angles."]],
+task:"A quadrilateral has angles 80°, 90°, and 100°. What is its fourth angle?",ans:90};

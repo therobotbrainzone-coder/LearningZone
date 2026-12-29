@@ -1,0 +1,3 @@
+export default {t:"Transformations and symmetry",read:`<p>A translation slides a shape, a rotation turns it, and a reflection flips it across a line. These rigid transformations preserve lengths and angle sizes.</p><p>A line of symmetry divides a shape into two reflected halves.</p>`,
+q:[["Which transformation flips a shape across a line?",["Translation","Reflection","Rotation"],1,"A reflection makes a mirror image across its line."],["A rigid transformation preserves what?",["Lengths and angles","Area only","The coordinates only"],0,"Sliding, turning, or reflecting does not change the shape's size or angles."]],
+task:"Reflect the point (4, −3) across the y-axis. What is the new x-coordinate?",ans:-4};

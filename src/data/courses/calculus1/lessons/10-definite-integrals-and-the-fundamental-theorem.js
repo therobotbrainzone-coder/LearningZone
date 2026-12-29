@@ -1,0 +1,3 @@
+export default {t:"Definite integrals and the Fundamental Theorem",read:`<p>The Fundamental Theorem connects antiderivatives to accumulated change. If <code>F' = f</code>, then <code>∫ₐᵇ f(x) dx = F(b) − F(a)</code>. The result is signed area: parts below the axis count as negative.</p><p>Evaluate at the upper limit first, then subtract the value at the lower limit.</p>`,
+q:[["If `F' = f`, how do you evaluate `∫ₐᵇ f(x) dx`?",["`F(a) + F(b)`","`F(b) − F(a)`","`f(b) − f(a)`"],1,"Evaluate an antiderivative at the top limit and subtract its value at the bottom."],["What does area below the x-axis contribute to a definite integral?",["Negative area","Positive area","Nothing"],0,"A definite integral measures signed area."]],
+task:"Evaluate `∫₀² (3x² + 1) dx`.",ans:10};
