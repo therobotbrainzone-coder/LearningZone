@@ -51,6 +51,7 @@ body[data-c="calc"]{background-image:linear-gradient(#b79cff12 1px,transparent 1
 .card[data-c]{background:var(--card);color:var(--ink);border-left:5px solid var(--blue)}.card[data-c].won{border-color:#e8b923}[data-c="calc"] .won h2,[data-c="calc"].won h2{color:#e8b923}
 [data-c="bin"]{--bg:#061416;--card:#0c2024;--ink:#d8f1f2;--line:#1d444a;--blue:#3fd5e0;--on:#03191b;--tint:#12313a;--code:#9ceef4;--good:#62d392;--bad:#ff8a8a;--head:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
 #list{display:flex;flex-direction:column}#list [data-c="bin"]{order:-1}
+[data-c="geo"]{--bg:#1a0f13;--card:#26161c;--ink:#f6e3e8;--line:#4d2c37;--blue:#ff8fab;--on:#2b0712;--tint:#3a1f29;--code:#ffc2d1;--good:#62d392;--bad:#ffb057;--head:Georgia,"Times New Roman",serif;color-scheme:dark}
 </style>
 </head>
 <body>
@@ -133,16 +134,37 @@ task:"Shift 5 left by 3. Answer in decimal.",ans:40},
 11111111 = -1</pre>`,
 q:[["What is -1 in 8 bits?",["`10000001`","`11111111`","`11111110`"],1,"Flip 00000001 and add 1."],["In a signed number, a top bit of 1 means?",["Negative","Even","Zero"],0,"It is the sign bit."]],
 task:"Write -5 as an 8-bit two’s complement number.",ans:11111011}];
+const GEO=[
+{t:"Angles",read:`<p>An <b>angle</b> measures a turn, in degrees. A full turn is 360°. A <b>right angle</b> is 90°, smaller angles are <b>acute</b> and angles between 90° and 180° are <b>obtuse</b>.</p><p>Angles on a straight line add to 180°.</p>`,
+q:[["Which angle is acute?", ["40°", "90°", "120°"], 0, "It is less than 90°."], ["Two angles make a straight line. One is 100°. The other is?", ["90°", "80°", "260°"], 1, "180 − 100 = 80."]],
+task:"Two angles make a straight line. One is 65°. What is the other, in degrees?",ans:115},
+{t:"Triangles",read:`<p>The three angles of a triangle always add to <b>180°</b>.</p><p>An <b>equilateral</b> triangle has three equal sides. An <b>isosceles</b> triangle has at least two.</p>`,
+q:[["Two angles are 90° and 45°. The third is?", ["45°", "55°", "90°"], 0, "180 − 135 = 45."], ["Each angle of an equilateral triangle is?", ["90°", "45°", "60°"], 2, "180 ÷ 3 = 60."]],
+task:"A triangle has angles of 35° and 75°. What is the third, in degrees?",ans:70},
+{t:"Perimeter and area",read:`<p><b>Perimeter</b> is the distance around a shape. <b>Area</b> is the space inside it.</p><pre>rectangle area = width × height
+triangle area = base × height ÷ 2</pre>`,
+q:[["The area of a 5 by 3 rectangle is?", ["16", "15", "8"], 1, "5 × 3 = 15."], ["The perimeter of a 5 by 3 rectangle is?", ["16", "15", "8"], 0, "5 + 3 + 5 + 3 = 16."]],
+task:"A triangle has base 10 and height 7. What is its area?",ans:35},
+{t:"Circles",read:`<p>The <b>radius</b> runs from the centre to the edge. The <b>diameter</b> is twice the radius. <code>π</code> is about 3.14.</p><pre>circumference = π × diameter
+area = π × radius²</pre>`,
+q:[["A circle has radius 4. Its diameter is?", ["2", "8", "16"], 1, "Twice the radius."], ["The area of a circle with radius 3 is?", ["6π", "3π", "9π"], 2, "π × 3²."]],
+task:"Using π = 3.14, what is the circumference of a circle with diameter 10?",ans:31.4},
+{t:"The Pythagorean theorem",read:`<p>In a right triangle, the longest side, opposite the right angle, is the <b>hypotenuse</b> <code>c</code>. The other sides are <code>a</code> and <code>b</code>.</p><pre>a² + b² = c²
+3² + 4² = 5²</pre>`,
+q:[["Which side is the hypotenuse?", ["The longest", "The shortest", "The bottom one"], 0, "It faces the right angle."], ["The theorem works for?", ["Every triangle", "Right triangles only", "Equilateral triangles"], 1, "It needs a right angle."]],
+task:"A right triangle has shorter sides 6 and 8. How long is the hypotenuse?",ans:10}];
 const COURSES=[
 {name:"x86 assembly",blurb:"Registers, arithmetic, flags, loops and the stack",key:"register-run",lessons:X86},
 {name:"Calculus 1",blurb:"Limits, derivatives and integrals",key:"register-run-calc",lessons:CALC},
 {name:"Intro to electrical engineering",blurb:"Ohm's law, circuits and power",key:"register-run-ee",lessons:EE},
-{name:"Binary basics",blurb:"Start here before x86: counting, hex and bit logic",key:"learning-zone-bin",lessons:BIN}];
+{name:"Binary basics",blurb:"Start here before x86: counting, hex and bit logic",key:"learning-zone-bin",lessons:BIN},
+{name:"Geometry",blurb:"Angles, triangles, area, circles and Pythagoras",key:"learning-zone-geo",lessons:GEO}];
 const GOALS=[
 {name:"Build a calculator",about:"Learn the operations a calculator needs, from storing numbers to choosing what to do with them.",skills:["Store the inputs","Add and subtract","Multiply","Choose and repeat operations","Save values on the stack"]},
 {name:"Model a rocket’s flight",about:"Learn the maths that links a rocket’s height, speed and acceleration.",skills:["See what a value approaches","Find speed from height","Handle combined formulas","Recover distance from speed"]},
 {name:"Design an LED circuit",about:"Learn to choose resistors that give an LED a safe current.",skills:["Relate voltage, current and resistance","Combine resistors","Check the power rating"]},
-{name:"Decode a secret message",about:"Learn to read and unscramble data stored as bits.",skills:["Read binary numbers","Read bytes in hex","Unmask with XOR","Move bits into place","Handle negative values"]}];
+{name:"Decode a secret message",about:"Learn to read and unscramble data stored as bits.",skills:["Read binary numbers","Read bytes in hex","Unmask with XOR","Move bits into place","Handle negative values"]},
+{name:"Design a floor plan",about:"Learn to measure and lay out the shapes of a room plan.",skills:["Set the wall angles","Shape triangular corners","Measure floor space","Add round features","Check that corners are square"]}];
 const R=["eax","ebx","ecx","edx","esi","edi","esp"];
 const TOP=0x1000,LOW=TOP-256;
 const hex=v=>"0x"+(v>>>0).toString(16).toUpperCase().padStart(4,"0");
@@ -205,7 +227,7 @@ const MQ=[[
 "After `mov eax, 4`, `mov ebx, eax`, `mov eax, 9`, what is in `ebx`?|4|9|0","Which register is the stack pointer?|`esp`|`esi`|`eax`","`eax` is 10. After `sub eax, 15` it holds?|-5|5|25","`eax` is 7. After `add eax, eax` it holds?|14|7|49","Which flag is set when a result is zero?|ZF|CF|OF","Which flag is set when a result is negative?|SF|ZF|CF","`eax` is 0. Which flags does `sub eax, 1` set?|CF and SF|Only ZF|Only OF","Which flag reports unsigned overflow?|CF|OF|SF","Which flag reports signed overflow?|OF|CF|ZF","Which flag does `inc` leave unchanged?|CF|ZF|SF","`ecx` is 5. After two `dec ecx` it holds?|3|4|7","`mov eax, 3`, `imul eax, 4`, `inc eax` leaves what in `eax`?|13|12|16","`cmp eax, ebx` with equal values sets?|ZF to 1|ZF to 0|`eax` to 0","After `cmp`, `jne` jumps when the values are?|Different|Equal|Either, it always jumps","After `cmp eax, 5`, `jg` jumps when `eax` is?|Greater than 5|Less than 5|Equal to 5","When does `jmp` jump?|Always|Only if ZF is 1|Only if SF is 1","A loop runs `add eax, 2` while `ecx` counts down from 4 to 0. `eax` starts at 0 and ends at?|8|6|4","`push 5`, `push 8`, `pop eax`, `pop ebx`. What is in `ebx`?|5|8|13","`esp` is 0x1000. After `push eax` it is?|0x0FFC|0x1004|0x0FFF","What does `push eax`, `push ebx`, `pop eax`, `pop ebx` do?|Swaps the two|Nothing|Copies `eax` into both"],[
 "Limit of `2x + 3` as x approaches 4?|11|9|8","Limit of `(x² − 1)/(x − 1)` as x approaches 1?|2|0|1","Limit of `(x² − 25)/(x − 5)` as x approaches 5?|10|5|0","Limit of `x²` as x approaches −3?|9|−9|−6","Limit of the constant `5` as x approaches 2?|5|2|10","Derivative of `x²`?|`2x`|`x`|`x²/2`","Derivative of `x⁴`?|`4x³`|`4x⁴`|`x³`","Derivative of `3x³`?|`9x²`|`3x²`|`9x³`","Derivative of `12`?|0|12|1","Derivative of `5x + 2`?|5|`5x`|7","Derivative of `x² + 3x`?|`2x + 3`|`2x`|`x + 3`","If `f(x) = x³`, what is `f'(2)`?|12|8|6","If `f(x) = 4x² − x`, what is `f'(1)`?|7|3|8","Derivative of `(x + 1)²`?|`2(x + 1)`|`x + 1`|2","Derivative of `(3x)²`?|`18x`|`6x`|`9x`","Derivative of `(2x + 1)⁴`?|`8(2x + 1)³`|`4(2x + 1)³`|`8x³`","What is `∫3x² dx`?|`x³ + C`|`6x + C`|`3x³ + C`","What is `∫1 dx`?|`x + C`|0|`1 + C`","Integral of `x` from 0 to 2?|2|4|1","Integral of `2x` from 1 to 3?|8|4|9"],[
 "Unit of voltage?|Volt|Ampere|Watt","Unit of resistance?|Ohm|Volt|Watt","Unit of power?|Watt|Joule|Ampere","Current is?|The flow of charge|The push on charge|Opposition to flow","Which is Ohm's law?|`V = I × R`|`V = I / R`|`V = R / I`","2 A through `5 Ω` needs what voltage?|10 V|2.5 V|7 V","9 V across `3 Ω` gives what current?|3 A|27 A|6 A","12 V drives 2 A. Resistance?|`6 Ω`|`24 Ω`|`10 Ω`","At the same voltage, doubling resistance makes current?|Halve|Double|Stay the same","`5 Ω`, `10 Ω` and `15 Ω` in series total?|`30 Ω`|`15 Ω`|`10 Ω`","Two `10 Ω` resistors in parallel total?|`5 Ω`|`20 Ω`|`10 Ω`","`4 Ω` and `12 Ω` in parallel total?|`3 Ω`|`16 Ω`|`8 Ω`","What is the same through resistors in series?|Current|Voltage|Resistance","What is the same across resistors in parallel?|Voltage|Current|Resistance","Adding a resistor in parallel makes total resistance?|Go down|Go up|Stay the same","A device draws 3 A at 12 V. Power?|36 W|4 W|15 W","2 A through `5 Ω` uses what power?|20 W|10 W|50 W","10 V across `50 Ω` uses what power?|2 W|5 W|500 W","Doubling voltage across a resistor multiplies power by?|4|2|1","12 V across two `6 Ω` resistors in series gives what current?|1 A|2 A|4 A"],[
-"What is `0010` in decimal?|2|1|10","What is `1000` in decimal?|8|4|1000","What is `1111` in decimal?|15|16|8","What is 6 in binary?|`110`|`101`|`011`","What comes after `0111`?|`1000`|`0112`|`1111`","How many values fit in 4 bits?|16|15|8","How many bits are in a byte?|8|4|16","What is `0xF` in decimal?|15|16|6","What is `1010` in hex?|A|B|10A","What is `0x10` in decimal?|16|10|2","`1010 AND 0110`?|`0010`|`1110`|`1100`","`1010 OR 0101`?|`1111`|`0000`|`1010`","`1111 XOR 0101`?|`1010`|`0101`|`1111`","`NOT 1001` in 4 bits?|`0110`|`1001`|`1111`","Any value XOR itself gives?|0|1|The same value","`0001 << 3`?|`1000`|`0100`|`0011`","What is `12 >> 2`?|3|6|48","Shifting left by 1 with no bits lost does what?|Doubles|Halves|Adds 1","-1 in 8 bits is?|`11111111`|`10000001`|`00000001`","The range of a signed byte is?|-128 to 127|0 to 255|-255 to 255"]];
+"What is `0010` in decimal?|2|1|10","What is `1000` in decimal?|8|4|1000","What is `1111` in decimal?|15|16|8","What is 6 in binary?|`110`|`101`|`011`","What comes after `0111`?|`1000`|`0112`|`1111`","How many values fit in 4 bits?|16|15|8","How many bits are in a byte?|8|4|16","What is `0xF` in decimal?|15|16|6","What is `1010` in hex?|A|B|10A","What is `0x10` in decimal?|16|10|2","`1010 AND 0110`?|`0010`|`1110`|`1100`","`1010 OR 0101`?|`1111`|`0000`|`1010`","`1111 XOR 0101`?|`1010`|`0101`|`1111`","`NOT 1001` in 4 bits?|`0110`|`1001`|`1111`","Any value XOR itself gives?|0|1|The same value","`0001 << 3`?|`1000`|`0100`|`0011`","What is `12 >> 2`?|3|6|48","Shifting left by 1 with no bits lost does what?|Doubles|Halves|Adds 1","-1 in 8 bits is?|`11111111`|`10000001`|`00000001`","The range of a signed byte is?|-128 to 127|0 to 255|-255 to 255"],["What is a right angle in degrees?|90|180|45", "Degrees on a straight line?|180|90|360", "Degrees in a full turn?|360|180|100", "An angle under 90° is?|Acute|Obtuse|Right", "Two angles make a right angle. One is 30°. The other?|60°|150°|70°", "Two angles make a straight line. One is 110°. The other?|70°|80°|250°", "The angles of a triangle add to?|180°|360°|90°", "Angles of 50° and 60° leave a third of?|70°|80°|110°", "Each angle of an equilateral triangle?|60°|90°|45°", "An isosceles triangle has at least how many equal sides?|2|0|1", "Area of a 6 by 4 rectangle?|24|20|10", "Perimeter of a 6 by 4 rectangle?|20|24|10", "Area of a triangle with base 8 and height 5?|20|40|13", "Area of a square with side 7?|49|28|14", "Diameter of a circle with radius 5?|10|25|2.5", "Circumference of a circle with radius 3?|`6π`|`9π`|`3π`", "Area of a circle with radius 4?|`16π`|`8π`|`4π`", "Radius of a circle with diameter 12?|6|24|3", "A right triangle has shorter sides 3 and 4. Hypotenuse?|5|7|25", "The longest side of a right triangle is the?|Hypotenuse|Radius|Base"]];
 function masteryCard(c,s,n){
  const i=COURSES.indexOf(c),total=MQ[i].length,have=(s.mq||[]).length,open_=n==c.lessons.length,d=document.createElement("div"),b=document.createElement("button");
  d.className="card"+(s.gold?" won":"");
@@ -236,7 +258,7 @@ function mastery(i){
  };
  ask();
 }
-const TOPIC=["04111111122233333444","00000111111112223333","00200000011111122221","00000011112222233344"];
+const TOPIC=["04111111122233333444","00000111111112223333","00200000011111122221","00000011112222233344","00000011112222333344"];
 const EXTRA=[[
 "0|Which copies `ebx` into `eax`?|`mov eax, ebx`|`mov ebx, eax`|`add eax, ebx`","0|After `mov esi, 8` and `mov esi, 2`, `esi` holds?|2|8|10","0|How many bits does `eax` hold?|32|16|8",
 "1|`eax` is 9. After `sub eax, 9`, which flag is set?|ZF|SF|CF","1|`mov ebx, 6`, `add ebx, ebx`, `sub ebx, 2` leaves what in `ebx`?|10|12|8","1|In `add ecx, edx`, which register changes?|`ecx`|`edx`|Both",
@@ -254,7 +276,7 @@ const EXTRA=[[
 "1|What is `0xFF` in decimal?|255|256|30","1|What is `0x1A` in decimal?|26|110|17","1|One hex digit stands for how many bits?|4|8|16",
 "2|`1100 OR 0011`?|`1111`|`0000`|`1100`","2|AND gives 1 when?|Both bits are 1|Either bit is 1|The bits differ","2|What does `xor eax, eax` leave in `eax`?|0|1|The same value",
 "3|`0110 << 1`?|`1100`|`0011`|`0111`","3|What is `20 >> 1`?|10|40|19","3|Shifting left by 2 multiplies by?|4|2|8",
-"4|What is -2 in 8 bits?|`11111110`|`10000010`|`11111101`","4|As a signed byte, `11111100` is?|-4|252|-3","4|To negate in two’s complement, flip the bits and?|Add 1|Subtract 1|Shift left"]];
+"4|What is -2 in 8 bits?|`11111110`|`10000010`|`11111101`","4|As a signed byte, `11111100` is?|-4|252|-3","4|To negate in two’s complement, flip the bits and?|Add 1|Subtract 1|Shift left"],["0|An angle of 135° is?|Obtuse|Acute|Right", "0|Half of a right angle is?|45°|90°|30°", "0|Three equal angles make a full turn. Each is?|120°|90°|60°", "1|Angles of 20° and 30° leave a third of?|130°|50°|150°", "1|A triangle with three equal sides is?|Equilateral|Isosceles only|Right", "1|How many right angles can a triangle have at most?|1|2|3", "2|Area of a 9 by 2 rectangle?|18|22|11", "2|Perimeter of a square with side 5?|20|25|10", "2|Area of a triangle with base 6 and height 6?|18|36|12", "3|Diameter is how many times the radius?|2|3.14|4", "3|Circumference of a circle with diameter 8?|`8π`|`16π`|`4π`", "3|Area of a circle with radius 2?|`4π`|`2π`|`8π`", "4|Shorter sides 5 and 12. Hypotenuse?|13|17|15", "4|Which set forms a right triangle?|6, 8, 10|2, 3, 4|5, 5, 5", "4|Hypotenuse 10, one side 6. Other side?|8|4|16"]];
 function record(id,ok){
  S.miss=S.miss||{};S.seen=S.seen||[0,0];S.seen[1]++;if(ok)S.seen[0]++;
  const w=ok?(S.miss[id]||0)-1:Math.min((S.miss[id]||0)+2,6);
@@ -301,7 +323,7 @@ function practice(i){
  ask();
 }
 let tab="courses";
-function theme(i){document.body.dataset.c=["x86","calc","ee","bin"][i]||"hub"}
+function theme(i){document.body.dataset.c=["x86","calc","ee","bin","geo"][i]||"hub"}
 function home(){
  theme();
  const all=COURSES.map((c,i)=>{const s=load(c.key),n=c.lessons.filter((l,k)=>s.done[k]).length,t=c.lessons.length;
@@ -333,7 +355,7 @@ function home(){
    if(!open_&&!s.done[k])b.classList.add("locked");d.append(b)});
   else{const r=document.createElement("div");r.className="row";r.append(button(n==t?"Review":n?"Continue":"Start","main",()=>start(c)));d.append(r)}
   $("list").append(d)});
- [...$("list").children].forEach((d,i)=>d.dataset.c=["x86","calc","ee","bin"][i]);
+ [...$("list").children].forEach((d,i)=>d.dataset.c=["x86","calc","ee","bin","geo"][i]);
 }
 function start(c){
  theme(COURSES.indexOf(c));
