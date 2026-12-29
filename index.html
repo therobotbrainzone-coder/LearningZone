@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Register Run: learn x86 assembly</title>
+<meta name="claude:search" content="Short courses in x86 assembly, Calculus 1 and introductory electrical engineering, in the style of Duolingo or Coddy. Each lesson has a reading, a multiple choice quiz and a practice task, including a simulated CPU for assembly. Black and green theme, with progress and XP.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#050c07;--ink:#c3dfca;--line:#103d1f;--blue:#00b347;--on:#000;--hot:#08401b;--good:#00b347;--bad:#ff6b6b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+h1,h2{font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--blue)}
+code{background:#061c0d;color:#35c96a;border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap;font-size:.92em}
+button.opt.sel{border-color:var(--blue);background:#061c0d}
+input{font:inherit;padding:9px;width:160px;background:#000;color:var(--ink);border:2px solid var(--line);border-radius:6px}
+.course{display:block;width:100%;text-align:left;margin:10px 0;color:var(--ink);font-weight:400}.course b{color:var(--blue);display:block}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:0}h2{margin:.2em 0}
+code,pre,textarea,.reg{font-family:"IBM Plex Mono",ui-monospace,monospace}
+pre{background:var(--bg);padding:12px;border-radius:6px;overflow-x:auto}
+button{font:600 1rem "IBM Plex Sans",system-ui,sans-serif;padding:9px 16px;border-radius:6px;border:2px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer}
+button.main{background:var(--blue);color:var(--on)}
+button:disabled{opacity:.4;cursor:default}
+nav{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+nav button[aria-current=true]{background:var(--blue);color:var(--on)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--blue)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;color:var(--ink);border-color:var(--line)}
+button.opt.ok{border-color:var(--good);color:var(--good)}button.opt.no{border-color:var(--bad);color:var(--bad)}
+textarea{width:100%;min-height:200px;padding:12px;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.reg{border:1px solid var(--line);border-radius:4px;padding:4px 8px;display:flex;justify-content:space-between}
+.reg.hot{background:var(--hot)}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Register Run</h1>
+<div class="row"><button id="home">All courses</button></div>
+<div id="stats"></div>
+<nav id="nav" aria-label="Lessons"></nav>
+<section id="view"></section>
+<div class="row" id="foot"><button id="reset">Reset progress</button></div>
+</main>
+<script>
+const X86=[
+{t:"Registers and mov",read:`<p>A <b>register</b> is a tiny, very fast storage slot inside the CPU. This course uses six 32-bit ones: <code>eax ebx ecx edx esi edi</code>.</p><p><code>mov</code> copies a value into a register. The destination comes first.</p><pre>mov eax, 5     ; eax = 5
+mov ebx, eax   ; ebx = 5, eax is unchanged</pre>`,
+q:[["After `mov ecx, 9` then `mov edx, ecx`, what is in `ecx`?",["9","0","Nothing, it moved to `edx`"],0,"`mov` copies, so the source keeps its value."],["Which puts 3 into `ebx`?",["`mov 3, ebx`","`mov ebx, 3`","`ebx mov 3`"],1,"The destination comes first."]],
+task:"Put 42 in `eax`, then copy it into `ebx`.",start:"; write your code below\n",need:["mov"],goal:r=>r.eax==42&&r.ebx==42},
+{t:"Adding and subtracting",read:`<p><code>add</code> and <code>sub</code> change the destination in place.</p><pre>mov eax, 10
+add eax, 5     ; eax = 15
+sub eax, 20    ; eax = -5</pre><p>They also set <b>flags</b>. ZF means the result was zero. SF means it was negative. CF and OF report unsigned and signed overflow.</p>`,
+q:[["You run `mov eax, 8` then `sub eax, 3`. What is in `eax`?",["3","11","5"],2,"8 minus 3 is 5, stored in `eax`."],["Which flag is set by a result of zero?",["ZF","SF","CF"],0,"ZF is the zero flag."]],
+task:"Start with 100 in `eax`, put 58 in `ebx`, and subtract `ebx` from `eax`.",start:"mov eax, 100\n",need:["sub"],goal:r=>r.eax==42&&r.ebx==58},
+{t:"inc, dec and imul",read:`<p><code>inc</code> adds 1 and <code>dec</code> subtracts 1. <code>imul</code> multiplies the destination by the source.</p><pre>mov ecx, 4
+inc ecx        ; 5
+imul ecx, 3    ; 15
+dec ecx        ; 14</pre>`,
+q:[["You run `mov eax, 6` then `imul eax, eax`. What is in `eax`?",["12","36","6"],1,"6 times 6 is 36."],["Which lowers `edx` by one?",["`dec edx`","`inc edx`","`sub 1, edx`"],0,"`dec` subtracts 1."]],
+task:"Compute 7 × 6, then add one with `inc`. Leave the answer in `eax`.",start:"mov eax, 7\n",need:["imul","inc"],goal:r=>r.eax==43},
+{t:"Compare, jump and loop",read:`<p><code>cmp a, b</code> subtracts b from a, sets the flags and throws the result away. A jump then reads the flags: <code>je</code> equal, <code>jne</code> not equal, <code>jg</code> greater, <code>jl</code> less. <code>jmp</code> always jumps.</p><pre>mov ecx, 3
+again:         ; a label
+  dec ecx
+  cmp ecx, 0
+  jne again    ; repeat until ecx is 0</pre>`,
+q:[["What does `cmp` change?",["The first register","Only the flags","Both registers"],1,"`cmp` keeps both values."],["When does `jne` jump?",["When `ZF` is 0","When `ZF` is 1","Always"],0,"Not equal means the difference was not zero."]],
+task:"Use a loop to add 1 + 2 + … + 10 into `eax`.",start:"mov eax, 0\nmov ecx, 10\n",need:["cmp","j"],goal:r=>r.eax==55}];
+const CALC=[
+{t:"Limits",read:`<p>A <b>limit</b> is the value a function approaches as x gets close to a number, even if the function is undefined there.</p><p><code>(x² − 4)/(x − 2)</code> is undefined at 2, but it simplifies to <code>x + 2</code>, so the limit is 4.</p>`,
+q:[["What is the limit of `3x + 2` as x approaches 1?",["3","5","2"],1,"The function is continuous, so substitute 1."],["Must f(a) exist for the limit at a to exist?",["No","Yes"],0,"A limit only depends on nearby values."]],
+task:"Find the limit of `(x² − 9)/(x − 3)` as x approaches 3.",ans:6},
+{t:"Derivatives and the power rule",read:`<p>A <b>derivative</b> is the rate of change, or slope, of a function. The power rule says the derivative of <code>xⁿ</code> is <code>n·xⁿ⁻¹</code>.</p><p>So <code>x³</code> becomes <code>3x²</code>. Constants have a derivative of 0.</p>`,
+q:[["What is the derivative of `x⁵`?",["`x⁴`","`5x⁵`","`5x⁴`"],2,"Bring down the 5 and lower the power by one."],["What is the derivative of `7`?",["0","7","1"],0,"A constant does not change."]],
+task:"If `f(x) = 2x³ − 5x`, what is `f'(2)`?",ans:19},
+{t:"The chain rule",read:`<p>For a function inside a function, differentiate the outside, then multiply by the derivative of the inside.</p><p><code>(2x + 1)³</code> has derivative <code>3(2x + 1)² · 2</code>.</p>`,
+q:[["What is the derivative of `(5x)²`?",["`10x`","`50x`","`25x`"],1,"2(5x) times 5 is 50x."],["In `(x² + 1)⁴`, what is the inside function?",["`x² + 1`","`x⁴`"],0,"It is what gets raised to the power."]],
+task:"If `f(x) = (3x − 1)²`, what is `f'(2)`?",ans:30},
+{t:"Integrals",read:`<p>Integration reverses differentiation: <code>∫xⁿ dx = xⁿ⁺¹/(n+1) + C</code>, for n other than −1.</p><p>A definite integral gives the signed area: evaluate at the top limit, then subtract the value at the bottom.</p>`,
+q:[["What is `∫2x dx`?",["`2 + C`","`2x² + C`","`x² + C`"],2,"The derivative of x² is 2x."],["Why add `C`?",["Constants vanish when differentiated","To make the area positive"],0,"Any constant has derivative 0."]],
+task:"Evaluate the integral of `x²` from 0 to 3.",ans:9}];
+const EE=[
+{t:"Voltage, current and Ohm's law",read:`<p><b>Voltage</b> (volts) pushes charge, <b>current</b> (amps) is the flow of charge, and <b>resistance</b> (ohms, Ω) opposes it.</p><p>Ohm's law: <code>V = I × R</code>.</p>`,
+q:[["What is the unit of current?",["Volt","Ampere","Ohm"],1,"Current is measured in amps."],["12 V across `4 Ω` gives what current?",["3 A","48 A","8 A"],0,"I = V / R = 3 A."]],
+task:"0.5 A flows through a `220 Ω` resistor. How many volts are across it?",ans:110},
+{t:"Series and parallel",read:`<p>Resistors in <b>series</b> add: <code>R = R1 + R2</code>. Two in <b>parallel</b> combine as <code>R = R1·R2/(R1 + R2)</code>.</p>`,
+q:[["`10 Ω` and `20 Ω` in series equal what?",["`15 Ω`","`200 Ω`","`30 Ω`"],2,"Series resistances add."],["Which is the same for parallel resistors?",["Voltage","Current"],0,"They share both end points."]],
+task:"`6 Ω` and `3 Ω` are in parallel, and that pair is in series with `4 Ω`. Total resistance in ohms?",ans:6},
+{t:"Electrical power",read:`<p><b>Power</b> is the rate of energy use, in watts: <code>P = V × I</code>. With Ohm's law, also <code>P = V²/R = I²R</code>.</p>`,
+q:[["A 5 V device draws 2 A. What power?",["2.5 W","10 W","7 W"],1,"5 × 2 = 10 W."],["Doubling the current in a resistor multiplies power by?",["4","2"],0,"Power depends on current squared."]],
+task:"9 V is across a `27 Ω` resistor. How many watts does it use?",ans:3}];
+const COURSES=[
+{name:"x86 assembly",blurb:"Registers, arithmetic, flags and loops",key:"register-run",lessons:X86},
+{name:"Calculus 1",blurb:"Limits, derivatives and integrals",key:"register-run-calc",lessons:CALC},
+{name:"Intro to electrical engineering",blurb:"Ohm's law, circuits and power",key:"register-run-ee",lessons:EE}];
+const R=["eax","ebx","ecx","edx","esi","edi"];
+const $=id=>document.getElementById(id);
+const fmt=s=>s.replace(/`([^`]+)`/g,"<code>$1</code>");
+let S,L,KEY;
+function load(key){try{const s=JSON.parse(localStorage.getItem(key));if(s&&Array.isArray(s.done))return s}catch(e){}return{done:[],code:[],xp:0}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cur=0,step=0,qi=0,M=null;
+function home(){
+ $("title").textContent="Register Run";$("stats").textContent="Choose a course";$("nav").innerHTML="";$("view").innerHTML="";
+ $("home").hidden=$("reset").hidden=true;
+ COURSES.forEach(c=>{const s=load(c.key),b=document.createElement("button");b.className="course";b.innerHTML=`<b>${c.name}</b>${c.blurb}<br>${s.done.filter(Boolean).length} of ${c.lessons.length} lessons done, ${s.xp} XP`;b.onclick=()=>start(c);$("view").append(b)});
+}
+function start(c){
+ L=c.lessons;KEY=c.key;S=load(KEY);$("title").textContent=c.name;$("home").hidden=$("reset").hidden=false;
+ open(Math.min(S.done.filter(Boolean).length,L.length-1));
+}
+
+function assemble(src){
+ const prog=[],labels={};
+ src.split("\n").forEach((raw,i)=>{
+  let s=raw.split(";")[0].trim().toLowerCase(),m;
+  if(m=s.match(/^([a-z_]\w*):/)){labels[m[1]]=prog.length;s=s.slice(m[0].length).trim()}
+  if(!s)return;
+  const op=s.split(/\s+/)[0],a=s.slice(op.length).split(",").map(x=>x.trim()).filter(Boolean);
+  prog.push({op,a,line:i+1,s});
+ });
+ const num=x=>/^-?(0x[0-9a-f]+|\d+)$/.test(x);
+ for(const p of prog){
+  const fail=t=>{throw Error("Line "+p.line+": "+t)};
+  if(/^(jmp|je|jne|jg|jl|jge|jle)$/.test(p.op)){if(p.a.length!=1||!Object.hasOwn(labels,p.a[0]))fail("jump needs an existing label")}
+  else if(/^(inc|dec)$/.test(p.op)){if(p.a.length!=1||!R.includes(p.a[0]))fail(p.op+" needs one register")}
+  else if(/^(mov|add|sub|imul|and|or|xor|cmp)$/.test(p.op)){if(p.a.length!=2||!R.includes(p.a[0])||!(R.includes(p.a[1])||num(p.a[1])))fail("use "+p.op+" register, register or number")}
+  else fail("unknown instruction “"+p.op+"”");
+ }
+ return{prog,labels}
+}
+function machine(src){return{...assemble(src),src,r:Object.fromEntries(R.map(x=>[x,0])),f:{ZF:0,SF:0,CF:0,OF:0},pc:0,n:0,hot:""}}
+function tick(m){
+ const p=m.prog[m.pc++];m.n++;m.hot="";
+ const {op,a}=p,{r,f}=m;
+ if(op[0]=="j"){
+  const lt=f.SF!=f.OF,go={jmp:1,je:f.ZF,jne:!f.ZF,jg:!f.ZF&&!lt,jl:lt,jge:!lt,jle:f.ZF||lt}[op];
+  if(go)m.pc=m.labels[a[0]];return}
+ const d=a[0],x=r[d]|0;
+ let y=1;
+ if(a[1]!==undefined)y=R.includes(a[1])?r[a[1]]|0:(a[1][0]=="-"?-Number(a[1].slice(1)):Number(a[1]))|0;
+ if(op=="mov"){r[d]=y;m.hot=d;return}
+ let v,full;
+ if(op=="add"||op=="inc"){full=x+y;v=full|0;f.OF=+(full!=v);if(op=="add")f.CF=+((x>>>0)+(y>>>0)>0xffffffff)}
+ else if(op=="sub"||op=="dec"||op=="cmp"){full=x-y;v=full|0;f.OF=+(full!=v);if(op!="dec")f.CF=+((x>>>0)<(y>>>0))}
+ else if(op=="imul"){v=Math.imul(x,y);f.CF=f.OF=+(BigInt(x)*BigInt(y)!=BigInt(v));r[d]=v;m.hot=d;return}
+ else{v=op=="and"?x&y:op=="or"?x|y:x^y;f.CF=f.OF=0}
+ f.ZF=+(v==0);f.SF=+(v<0);
+ if(op!="cmp"){r[d]=v;m.hot=d}
+}
+function show(msg="",cls=""){
+ const m=M,next=m&&m.prog[m.pc];
+ $("cpu").innerHTML=R.map(n=>`<div class="reg ${m&&m.hot==n?"hot":""}"><span>${n}</span><b>${m?m.r[n]:0}</b></div>`).join("");
+ $("flags").textContent=Object.entries(m?m.f:{ZF:0,SF:0,CF:0,OF:0}).map(([k,v])=>k+"="+v).join("   ");
+ $("next").textContent=next?"Next, line "+next.line+": "+next.s:"";
+ $("msg").textContent=msg;$("msg").className=cls;
+}
+function finish(){
+ const l=L[cur],ops=M.prog.map(p=>p.op);
+ const missing=l.need.filter(n=>!ops.some(o=>n=="j"?o[0]=="j":o==n));
+ if(missing.length)return show("Finished, but use "+missing.map(n=>n=="j"?"a jump":n).join(" and ")+" for this task.","bad");
+ if(!l.goal(M.r))return show("Finished, but the registers don’t match the task yet. Check the values and try again.","bad");
+ complete();
+}
+function complete(){
+ if(!S.done[cur]){S.done[cur]=true;S.xp+=30;save();head()}
+ $("msg").className="good";
+ $("msg").textContent=cur<L.length-1?"Correct! Lesson complete.":"Correct! You finished the course.";
+ if(cur<L.length-1){const b=document.createElement("button");b.textContent="Next lesson";b.className="main";b.onclick=()=>open(cur+1);$("msg").append(" ",b)}
+}
+function exec(all){
+ const src=$("code").value;
+ try{
+  if(all||!M||M.src!==src||M.pc>=M.prog.length)M=machine(src);
+  if(!M.prog.length)return show("Write at least one instruction first.","bad");
+  do{if(M.pc<M.prog.length)tick(M);if(M.n>10000)throw Error("Stopped after 10,000 steps. Your loop may never end.")}while(all&&M.pc<M.prog.length);
+  M.pc>=M.prog.length?finish():show();
+ }catch(e){M=null;show(e.message,"bad")}
+}
+function head(){
+ const n=S.done.filter(Boolean).length;
+ $("stats").innerHTML=`${n} of ${L.length} lessons done, ${S.xp} XP<div class="bar"><i style="width:${n/L.length*100}%"></i></div>`;
+ $("nav").innerHTML="";
+ L.forEach((l,i)=>{const b=document.createElement("button");b.textContent=(i+1)+(S.done[i]?" ✓":"");b.title=l.t;b.disabled=i>0&&!S.done[i-1];b.setAttribute("aria-current",i==cur);b.onclick=()=>open(i);$("nav").append(b)});
+}
+function open(i){cur=i;step=0;qi=0;M=null;head();render()}
+function render(){
+ const l=L[cur],v=$("view");
+ if(step==0){
+  v.innerHTML=`<h2>${l.t}</h2>${l.read}<button class="main" id="go">Start quiz</button>`;
+  $("go").onclick=()=>{step=1;render()};
+ }else if(step==1){
+  const [q,o,a,why]=l.q[qi];
+  v.innerHTML=`<p>Question ${qi+1} of ${l.q.length}</p><h2>${fmt(q)}</h2><div id="opts"></div><p id="fb" aria-live="polite"></p><div class="row"><button class="main" id="sub" disabled>Submit</button><button id="back">Reread lesson</button></div>`;
+  let pick=null;
+  $("back").onclick=()=>{step=0;render()};
+  o.forEach((text,k)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=fmt(text);b.setAttribute("aria-pressed",false);b.onclick=()=>{
+   pick=k;$("sub").disabled=false;$("fb").textContent="";
+   [...$("opts").children].forEach(c=>{c.classList.remove("sel","no");c.setAttribute("aria-pressed",c==b)});
+   b.classList.add("sel");
+  };$("opts").append(b)});
+  $("sub").onclick=()=>{
+   const b=$("opts").children[pick];b.classList.remove("sel");
+   if(pick!=a){b.classList.add("no");$("sub").disabled=true;$("fb").textContent="Not quite. Choose another answer and submit again.";$("fb").className="bad";return}
+   b.classList.add("ok");[...$("opts").children].forEach(c=>c.disabled=true);
+   $("fb").innerHTML="Correct. "+fmt(why);$("fb").className="good";
+   const n=document.createElement("button");n.className="main";n.textContent="Continue";n.onclick=()=>{if(++qi==l.q.length)step=2;render()};$("sub").replaceWith(n);
+  };
+ }else if(l.ans!==undefined){
+  v.innerHTML=`<h2>Your turn</h2><p>${fmt(l.task)}</p><div class="row"><input id="num" inputmode="decimal" aria-label="Your answer" placeholder="Number"><button class="main" id="check">Submit</button><button id="back">Reread lesson</button></div><p id="msg" aria-live="polite"></p>`;
+  $("back").onclick=()=>{step=0;render()};
+  $("check").onclick=()=>{const t=$("num").value.trim();
+   if(t&&Math.abs(Number(t)-l.ans)<0.01)return complete();
+   $("msg").textContent="Not quite. Check your work and try again.";$("msg").className="bad"};
+  $("num").onkeydown=e=>{if(e.key=="Enter")$("check").click()};
+ }else{
+  v.innerHTML=`<h2>Your turn</h2><p>${fmt(l.task)}</p><textarea id="code" spellcheck="false" autocapitalize="off" aria-label="Assembly code"></textarea><div class="row"><button class="main" id="run">Run</button><button id="one">Step</button><button id="clr">Restart program</button><button id="back">Reread lesson</button></div><p id="msg" aria-live="polite"></p><p id="next"></p><div class="regs" id="cpu"></div><p id="flags" class="reg"></p>`;
+  $("code").value=S.code[cur]??l.start;
+  $("code").oninput=e=>{S.code[cur]=e.target.value;M=null;save();show()};
+  $("run").onclick=()=>exec(true);$("one").onclick=()=>exec(false);
+  $("clr").onclick=()=>{M=null;show()};
+  $("back").onclick=()=>{step=0;render()};
+  show();
+ }
+}
+let armed=false;
+$("reset").onclick=e=>{
+ if(!armed){armed=true;e.target.textContent="Tap again to erase progress";setTimeout(()=>{armed=false;e.target.textContent="Reset progress"},3000);return}
+ armed=false;e.target.textContent="Reset progress";S={done:[],code:[],xp:0};save();open(0);
+};
+$("home").onclick=home;
+home();
+</script>
+</body>
+</html>
