@@ -13,10 +13,14 @@ Then open <http://127.0.0.1:5173>. Press Ctrl+C in the terminal to stop the serv
 ## Project layout
 
 - `index.html` contains the page shell and app entry point.
-- `src/app.js` coordinates navigation, lesson flow, progress, and rendering.
+- `src/app.js` wires the app together and coordinates course and lesson navigation.
 - `src/styles.css` contains the shared styles and course themes.
 - `src/data/course-catalog.js` registers courses and their stable localStorage keys.
 - `src/data/courses/` has one file per course and one module per lesson section.
 - `src/data/goals.js` holds goal project content separately from course lesson data.
+- `src/data/review-questions.js` holds the mastery and practice question banks.
+- `src/core/progress.js` reads and writes the existing localStorage progress records.
+- `src/core/x86-simulator.js` parses and runs the course's assembly programs.
+- `src/ui/review.js` renders mastery and practice flows.
 
 Lesson modules export the same lesson objects used by the app. Keep their order in the course module stable so existing lesson indexes and saved progress continue to line up.
