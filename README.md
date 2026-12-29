@@ -2,13 +2,13 @@
 
 ## Run locally
 
-This app uses browser-native JavaScript modules. Start the included static server from the repository root:
+This app uses browser-native JavaScript modules, so open it through a local server. From the repository root in PowerShell, run:
 
 ```powershell
-node scripts/serve.mjs
+.\scripts\serve.ps1
 ```
 
-Then open <http://127.0.0.1:5173>. Press Ctrl+C in the terminal to stop the server. No package install is required.
+Then open <http://127.0.0.1:5173>. Press Ctrl+C in the terminal to stop the server. This option uses PowerShell and does not require Node or a package install. If Node.js is available, `node scripts/serve.mjs` works too.
 
 ## Project layout
 
