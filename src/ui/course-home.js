@@ -39,7 +39,7 @@
  */
 
 const TABS = ["courses", "goals", "practice", "mastery"];
-const THEMES = ["x86", "calc", "ee", "bin", "geo"];
+const THEMES = ["x86", "calc", "ee", "bin", "geo", "hub"];
 
 export function createCourseHomeUI({
   $,
@@ -116,14 +116,14 @@ export function createCourseHomeUI({
     document.body.dataset.c = "hub";
     const all = COURSES.map((c, i) => {
       const s = load(c.key), n = c.lessons.filter((l, k) => s.done[k]).length, t = c.lessons.length;
-      return {i, c, s, n, t, g: GOALS[i], pct: Math.round(n / t * 100), cls: n == t ? "complete" : n ? "active" : "", status: n == t ? "Complete" : n ? "In progress" : "Not started"};
+      return {i, c, s, n, t, g: GOALS[i], pct: t ? Math.round(n / t * 100) : 0, cls: t && n == t ? "complete" : n ? "active" : "", status: !t ? "Coming soon" : n == t ? "Complete" : n ? "In progress" : "Not started"};
     });
     const built = (all[0].s.build || []).filter(Boolean).length;
     const sum = f => all.reduce((a, x) => a + f(x), 0);
     $("title").textContent = "Learning Zone";
     $("nav").innerHTML = "";
     $("home").hidden = $("reset").hidden = true;
-    $("stats").innerHTML = `<div class="tiles"><div class="tile"><b>${sum(x => x.s.xp)}</b>XP</div><div class="tile"><b>${sum(x => x.n)}/${sum(x => x.t)}</b>lessons</div><div class="tile"><b>${sum(x => +(x.i == 0 ? built == goalParts.length : x.n == x.t))}/${all.length}</b>goals</div></div>`;
+    $("stats").innerHTML = `<div class="tiles"><div class="tile"><b>${sum(x => x.s.xp)}</b>XP</div><div class="tile"><b>${sum(x => x.n)}/${sum(x => x.t)}</b>lessons</div><div class="tile"><b>${sum(x => x.t > 0 && (x.i == 0 ? built == goalParts.length : x.n == x.t))}/${all.filter(x => x.t > 0).length}</b>goals</div></div>`;
     const v = $("view");
     v.innerHTML = `<nav aria-label="Home"><button data-t="courses">Courses</button><button data-t="goals">Goals</button><button data-t="practice">Practice</button><button data-t="mastery">Mastery</button></nav><div id="list"></div>`;
     v.querySelectorAll("[data-t]").forEach(b => {
@@ -134,6 +134,13 @@ export function createCourseHomeUI({
       };
     });
     all.forEach(({i, c, s, n, t, g, pct, cls, status}) => {
+      if (!t) {
+        const d = document.createElement("div");
+        d.className = "card";
+        d.innerHTML = `<span class="status">Coming soon</span><h2>${c.name}</h2><div>${c.blurb}</div><small>No lessons yet.</small>`;
+        $("list").append(d);
+        return;
+      }
       if (tab == "practice") return practiceCard(c, s, n);
       if (tab == "mastery") return masteryCard(c, s, n);
       const d = document.createElement("div"), goals = tab == "goals", proj = goals && i == 0;
