@@ -121,19 +121,21 @@ const homeUI = createCourseHomeUI({
 });
 
 function regs() {
-  return {...Object.fromEntries(R.map(name => [name, 0])), esp: TOP, ...L[cur].init};
+  const registers = {...Object.fromEntries(R.map(name => [name, 0n])), rsp: TOP};
+  for (const [name, value] of Object.entries(L[cur].init || {})) registers[name] = BigInt(value);
+  return registers;
 }
 
 function show(msg = "", cls = "") {
   const machine = M, next = machine && machine.prog[machine.pc];
   const r = machine ? machine.r : regs(), hot = machine ? machine.hot.split(" ") : [];
   $("cpu").innerHTML = R.map(name =>
-    `<div class="reg ${hot.includes(name) ? "hot" : ""}"><span>${name}</span><b>${name == "esp" ? hex(r[name]) : r[name]}</b></div>`
+    `<div class="reg ${hot.includes(name) ? "hot" : ""}"><span>${name}</span><b>${name == "rsp" ? hex(r[name]) : r[name]}</b></div>`
   ).join("");
   let rows = "";
-  if (r.esp >= LOW && r.esp % 4 == 0) {
-    for (let at = r.esp; at < TOP; at += 4) {
-      rows += `<div class="reg"><span>${hex(at)}${at == r.esp ? " ← esp" : ""}</span><b>${machine ? machine.mem[at] | 0 : 0}</b></div>`;
+  if (r.rsp >= LOW && r.rsp < TOP && r.rsp % 8n === 0n) {
+    for (let at = r.rsp; at < TOP; at += 8n) {
+      rows += `<div class="reg"><span>${hex(at)}${at == r.rsp ? " ← rsp" : ""}</span><b>${machine ? (machine.mem[at] ?? 0n) : 0}</b></div>`;
     }
   }
   $("stack").innerHTML = "Stack (top first)" + (rows || `<div class="reg">empty</div>`);

@@ -7,145 +7,176 @@ This document provides one concise, beginner-friendly reading brief for each of 
 - **Length:** ~100–150 words per brief (prose and inline example text, excluding headings).
 - **Spelling & punctuation:** US English (*center*, *math*, *meter*, *square meters*) and straight apostrophes (`'`) to match `docs/course-outline.md`.
 - **Math & units:** Real math symbols (`−`, `×`, `÷`, `²`, `³`, `ⁿ`, `π`, `∫`, `Ω`, `μF`, `μC`, `°`, `≈`), a space before SI and electrical units (`12 V`, `4 cm`, `5 m`, `10 s`), and no space before degrees (`90°`).
-- **Code & assembly:** Lowercase 32-bit Intel syntax (`destination, source`), uppercase hex digits with lowercase `0x` prefix (`0x2A`, `0x0FFC`), and short inline backtick tokens so mobile `<code>` spans stay readable.
-- **Spoilers:** Every worked example uses different numbers from the corresponding practice task on `codex/course-10-sections`.
+- **Code & assembly:** Lowercase 64-bit Intel syntax (`destination, source`) using x86-64 registers (`rax`–`r15`, `rsp`), uppercase hex digits with lowercase `0x` prefix (`0x2A`, `0x0FF8`), and short inline backtick tokens so mobile `<code>` spans stay readable. Stack examples use 8-byte slots.
+- **Spoilers:** Every worked example uses different numbers from the corresponding practice task.
 
 ---
 
-## x86 assembly
+## x86-64 assembly
 
 ### 1. Registers and mov
 
-A **register** is a tiny, fast storage slot built directly inside the CPU. Instead of fetching every value from main memory, the processor keeps the numbers it is actively working with in registers. In this course, you use six general 32-bit registers—`eax`, `ebx`, `ecx`, `edx`, `esi`, and `edi`—plus `esp`, which tracks the stack.
+A **register** is a tiny, fast storage slot built directly inside the CPU. Instead of fetching every value from main memory, the processor keeps the numbers it is actively working with in registers. x86-64 provides sixteen general-purpose 64-bit registers: `rax`, `rbx`, `rcx`, `rdx`, `rsi`, `rdi`, `rbp`, `rsp`, and `r8` through `r15`. This course's simulator displays all sixteen and keeps each one 64 bits (8 bytes) wide.
+
+A 64-bit pattern can mean an unsigned value from 0 to `0xFFFFFFFFFFFFFFFF` or a signed two's-complement value from `−9223372036854775808` to `9223372036854775807`. Arithmetic wraps modulo 2⁶⁴. The simulator displays general registers as signed 64-bit decimal values, so `0xFFFFFFFFFFFFFFFF` appears as `-1`, while `rsp` is displayed as a 64-bit hexadecimal address. Real x86-64 also has 32-bit and smaller aliases such as `eax`, `ax`, and `al`; this simulator focuses on full 64-bit registers and rejects those shorter names.
 
 The `mov` instruction copies a value into a register. In Intel syntax, the **destination comes first** and the **source comes second**:
 
 ```asm
-mov eax, 15    ; eax = 15
-mov ecx, eax   ; ecx = 15, eax stays 15
+mov rax, 15    ; rax = 15
+mov rcx, rax   ; rcx = 15, rax stays 15
+mov rdx, 0x2A  ; rdx = 42
 ```
 
-Think of `mov` as copying a note rather than tearing it out of a book. Reading from `eax` never clears it; `mov` only overwrites the destination register on the left.
+Think of `mov` as copying a note rather than tearing it out of a book. Reading from `rax` never clears it; `mov` only overwrites the destination register on the left, and it leaves flags unchanged.
 
 ### 2. Adding and subtracting
 
-Once values live in registers, `add` and `sub` perform arithmetic directly on them. Each instruction calculates a result and stores it back into the **destination register** on the left, leaving the source unchanged:
+Once values live in registers, `add` and `sub` perform arithmetic directly on them. Each instruction calculates a 64-bit result and stores it back into the **destination register** on the left, leaving the source unchanged:
 
 ```asm
-mov eax, 20    ; eax = 20
-add eax, 6     ; eax = 26
-sub eax, 30    ; eax = -4
+mov rax, 20    ; rax = 20
+add rax, 6     ; rax = 26
+sub rax, 30    ; rax = -4
 ```
 
-Both instructions also update CPU status **flags**, which are single-bit signals describing the result. `ZF` (zero flag) becomes 1 when the result is zero. `SF` (sign flag) becomes 1 when the result is negative. `CF` (carry flag) and `OF` (overflow flag) record unsigned and signed overflow, respectively. Later lessons use these flags to decide which instructions run next.
+Results wrap modulo 2⁶⁴. Both instructions update four status **flags**: `ZF` (zero flag) is 1 when the result is zero; `SF` (sign flag) mirrors the top bit, so it is 1 for a negative signed result; `CF` (carry flag) records an unsigned carry out of `add` or borrow from `sub`; and `OF` (overflow flag) records signed overflow when the true signed result no longer fits in 64 bits.
+
+For example, loading `0xFFFFFFFFFFFFFFFF` (shown as `-1`) and adding 1 wraps to 0: `CF = 1` because the unsigned sum passed the 64-bit limit, `ZF = 1`, and `OF = 0` because the signed sum `-1 + 1 = 0` is exact. Subtracting 1 from 0 produces `-1`, sets `CF = 1` for the unsigned borrow, sets `SF = 1`, and leaves `OF = 0`. Later lessons use these flags to branch.
 
 ### 3. inc, dec and imul
 
-Small adjustments and multiplication appear in almost every program, so x86 provides dedicated shorthand instructions. `inc` adds 1 to a register, `dec` subtracts 1, and `imul` multiplies the destination by the source and stores the product in the destination:
+Small adjustments and multiplication appear in almost every program, so x86-64 provides dedicated shorthand instructions. `inc` adds 1 to a 64-bit register, `dec` subtracts 1, and the two-operand `imul destination, source` multiplies the destination by the source and stores the low 64 bits of the signed product in the destination:
 
 ```asm
-mov edx, 5     ; edx = 5
-inc edx        ; edx = 6
-imul edx, 4    ; edx = 24
-dec edx        ; edx = 23
+mov rdx, 5     ; rdx = 5
+inc rdx        ; rdx = 6
+imul rdx, 4    ; rdx = 24
+dec rdx        ; rdx = 23
 ```
 
-Using `inc` and `dec` keeps loop counters concise and readable. In this course's simulator, `imul` takes two operands: a destination register and either another register or a literal number. Note that `inc` and `dec` update `ZF`, `SF`, and `OF`, while leaving `CF` unchanged.
+Using `inc` and `dec` keeps loop counters concise and readable. Note that `inc` and `dec` update `ZF`, `SF`, and `OF` but leave `CF` unchanged. `imul` sets `CF` and `OF` when the signed 64-bit product does not fit in 64 bits. On real hardware the other flags after `imul` are undefined, so this simulator leaves `ZF` and `SF` unchanged and you should not rely on them after a multiplication.
 
 ### 4. Compare, jump and loop
 
-Programs make decisions and repeat work by checking conditions before jumping to a **label**—a named line ending with a colon. The `cmp` instruction compares two values by subtracting the second from the first, updating the flags, and **discarding the numeric result** so neither operand changes.
+Programs make decisions and repeat work by checking conditions before jumping to a **label**—a named line ending with a colon. The `cmp` instruction compares two 64-bit values by subtracting the second from the first, updating the flags, and **discarding the numeric result** so neither operand changes.
 
-A jump instruction then inspects those flags: `je` (equal), `jne` (not equal), `jg` (greater), `jl` (less), or `jmp` (always jump). Putting `cmp` and a jump together creates a loop:
-
-```asm
-mov ecx, 4
-repeat:
-  dec ecx      ; count down: 3, 2, 1, 0
-  cmp ecx, 0
-  jne repeat   ; jump back while ecx != 0
-```
-
-Each pass brings `ecx` closer to 0 until `ZF` becomes 1 and execution falls through past `jne`.
-
-### 5. The stack: push and pop
-
-The **stack** is a region of memory that works last-in, first-out (LIFO), like a pile of plates: the last value placed on top is the first one removed. The `esp` register (stack pointer) holds the memory address of the current top item.
-
-On 32-bit x86, the stack grows **downward toward lower addresses**, moving 4 bytes per slot. Here `esp` starts at `0x1000`:
+A jump instruction then inspects those flags: `je` (equal), `jne` (not equal), `jg`, `jl`, `jge`, `jle` (signed ordering, covered later), or `jmp` (always jump). Putting `cmp` and a conditional jump together creates a loop:
 
 ```asm
-mov eax, 11
-push eax       ; esp = 0x0FFC, top holds 11
-push 25        ; esp = 0x0FF8, top holds 25
-pop ebx        ; ebx = 25, esp = 0x0FFC
-pop ecx        ; ecx = 11, esp = 0x1000
+mov rax, 0          ; running total
+mov rcx, 1          ; counter
+sum_loop:
+  add rax, rcx
+  inc rcx
+  cmp rcx, 5
+  jl sum_loop        ; repeats for rcx = 1, 2, 3, 4
 ```
 
-`push` subtracts 4 from `esp` and writes the value. `pop` reads the top value into a register and adds 4 back to `esp`.
+Each pass adds the current counter, moves `rcx` toward 5, and repeats while `rcx` is signed-less than 5. When `rcx` reaches 5, `jl` falls through and `rax` holds 10. Always make sure the loop updates the value its exit test checks.
+
+### 5. The 64-bit stack: push and pop
+
+The **stack** is a last-in, first-out (LIFO) region of memory: the last value placed on top is the first one removed. The `rsp` register (stack pointer) holds the 64-bit address of the current top item.
+
+In 64-bit mode, the normal stack operand is **8 bytes**, not 4. The stack grows **downward toward lower addresses**. `push` subtracts 8 from `rsp` and writes the 64-bit value; `pop` reads 8 bytes at `rsp` into a register and then adds 8 to `rsp`. The simulator starts `rsp` at `0x1000` and reserves 256 bytes below it (32 eight-byte slots):
+
+```asm
+mov rax, 11
+push rax       ; rsp = 0x0FF8, top holds 11
+push 25        ; rsp = 0x0FF0, top holds 25
+pop rbx        ; rbx = 25, rsp = 0x0FF8
+pop rcx        ; rcx = 11, rsp = 0x1000
+```
+
+The simulator displays `rsp` with sixteen hexadecimal digits, so `0x0FF8` is shorthand for `0x0000000000000FF8`. Pushes and pops must stay 8-byte aligned and within the teaching stack; overflowing below the reserved area, popping an empty stack, or leaving the stack unbalanced is an error or a failed task.
 
 ### 6. Bitwise logic: and, or and xor
 
-Unlike arithmetic instructions that treat a register as a single number, **bitwise instructions** compare corresponding bit positions one column at a time. The three core instructions in x86 are `and` (1 only when both bits are 1), `or` (1 when either bit is 1), and `xor` (1 when the two bits differ):
+Unlike arithmetic instructions that treat a register as a single number, **bitwise instructions** compare corresponding bit positions across all 64 bits. The three core instructions are `and` (1 only when both bits are 1), `or` (1 when either bit is 1), and `xor` (1 when the two bits differ). Each uses the destination-first form and leaves the source unchanged:
 
 ```asm
-mov eax, 6     ; binary 0110
-mov ebx, 3     ; binary 0011
-and eax, ebx   ; 0010 (2) — keeps shared 1-bits
+mov rax, 6     ; binary 0110
+mov rbx, 3     ; binary 0011
+mov rcx, rax
+and rcx, rbx   ; rcx = 2 (0010) — keeps shared 1-bits
 ```
 
-If you start fresh with `6` and `3`, `or` gives `0111` (7) and `xor` gives `0101` (5). Programmers use `and` to clear bits, `or` to set bits, and `xor` to toggle bits—or `xor eax, eax` as a fast idiom to zero a register. All three clear `CF` and `OF`.
+If you copy `6` and `3` again, `or` gives `7` (`0111`) and `xor` gives `5` (`0101`). Programmers use `and` to clear bits, `or` to set bits, and `xor` to toggle bits—for example `and rax, 0xFF` keeps only the low 8 bits of a 64-bit value. `xor rax, rax` is a common idiom that zeroes a register and sets `ZF`. All three logic instructions set `ZF` and `SF` from the result and clear `CF` and `OF`.
 
-### 7. Reading the flags
+### 7. Reading flags and conditional branches
 
-Every arithmetic or comparison instruction leaves clues behind in the CPU's four main **flags**. `ZF` (zero flag) is 1 when the result is zero. `SF` (sign flag) mirrors the top sign bit, so it is 1 when a signed result is negative. `CF` (carry flag) detects unsigned wraparound, such as subtracting a larger unsigned value from a smaller one. `OF` (overflow flag) detects signed overflow, where the result crosses the 32-bit signed limit.
+Conditional jumps do not inspect registers directly; they read the flags left by the most recent flag-setting instruction. That is why `cmp a, b` normally comes right before a conditional jump. `cmp` updates flags as if it computed `a - b` and discards the result, leaving both operands unchanged.
 
-For example, consider `mov eax, 5` followed by `sub eax, 5`: the result is `0`, so `ZF = 1`, while `SF`, `CF`, and `OF` are all `0`. By contrast, `sub eax, 9` starting from `5` produces `−4`, setting `SF = 1` and `CF = 1`, with `ZF = 0` and `OF = 0`.
+`ZF = 1` means the result was zero and drives `je` (equal) and `jne` (not equal). `SF` is the top result bit, 1 for a negative signed value. `CF = 1` records an unsigned carry or borrow, and `OF = 1` records signed overflow. `add`, `sub`, `cmp`, `inc`, `dec`, `and`, `or`, and `xor` update flags; `mov`, `push`, `pop`, and jumps leave them alone.
 
-### 8. Signed comparisons and conditional jumps
+To choose between two paths, compare, jump to a label for one case, and use `jmp` to skip the other path:
 
-When you compare **signed** integers (values that can be negative or positive), checking `SF` alone can mislead you if subtraction overflows. Instead, x86 combines `ZF`, `SF`, and `OF` in four signed conditional jumps:
+```asm
+cmp rax, rbx
+je equal_case
+mov rcx, 0
+jmp done
+equal_case:
+mov rcx, 1
+done:
+```
 
-- `jg`: jump if greater (`ZF = 0` and `SF = OF`)
-- `jge`: jump if greater or equal (`SF = OF`)
-- `jl`: jump if less (`SF ≠ OF`)
-- `jle`: jump if less or equal (`ZF = 1` or `SF ≠ OF`)
+`signed` ordering jumps such as `jg`, `jl`, `jge`, and `jle` and unsigned jumps such as `ja`, `jb`, `jae`, and `jbe` are introduced in the next lesson. Equality jumps work for both interpretations because equal bit patterns subtract to zero.
 
-For instance, comparing `eax = −3` and `ebx = 2` with `cmp eax, ebx` computes `−3 − 2 = −5`. Because `SF = 1` and `OF = 0`, `SF ≠ OF`, so `jl` jumps while `jg` does not. Always read `cmp a, b` followed by a jump as "jump if `a` [relation] `b`."
+### 8. Signed and unsigned comparisons
+
+A 64-bit register holds a bit pattern that can be interpreted as either a signed or an unsigned integer. The jump chosen after `cmp` decides which interpretation applies. Always read `cmp a, b` followed by a jump as "jump if `a` [relation] `b`."
+
+The **signed** ordering jumps use `ZF`, `SF`, and `OF`:
+
+- `jg`: signed greater (`ZF = 0` and `SF = OF`)
+- `jge`: signed greater or equal (`SF = OF`)
+- `jl`: signed less (`SF ≠ OF`)
+- `jle`: signed less or equal (`ZF = 1` or `SF ≠ OF`)
+
+The **unsigned** ordering jumps use `CF` and `ZF`:
+
+- `ja`: unsigned above (`CF = 0` and `ZF = 0`)
+- `jae`: unsigned above or equal (`CF = 0`)
+- `jb`: unsigned below (`CF = 1`)
+- `jbe`: unsigned below or equal (`CF = 1` or `ZF = 1`)
+
+For example, if `rax = -1` and `rbx = 1`, then signed `-1` is less than 1, so `cmp rax, rbx` followed by `jl` jumps. But as an unsigned value `-1` is the all-ones pattern `0xFFFFFFFFFFFFFFFF`, which is above 1, so the same comparison followed by `ja` jumps instead. Use signed jumps for signed quantities and unsigned jumps for non-negative counts, addresses, and masks.
 
 ### 9. Designing reliable loops
 
-A reliable loop needs three clear parts: an **initial state**, a **step that makes progress**, and a **termination check**. If any part is missing or points the wrong way, the loop either skips its body completely or runs forever.
+A reliable loop has a clear structure: **initialize** the accumulator and counter before the label, **test** the stopping condition, run the **body**, and **update** the value the test checks so it moves toward termination. Missing or misplaced parts cause loops that skip the body, run forever, or are off by one.
 
-Start by setting your accumulator and counter before the label. Inside the loop, update the accumulator, advance the counter toward its limit, and compare against the stop value:
+Here is a loop that adds 1 + 2 + 3 + 4 into `rax`. Its accumulator starts at 0, its counter starts at 1, and the comparison sits after the update:
 
 ```asm
-mov eax, 0     ; running total
-mov ecx, 1     ; counter starts at 1
+mov rax, 0          ; accumulator
+mov rcx, 1          ; counter
 sum_loop:
-  add eax, ecx ; add current term
-  inc ecx      ; move toward stop value
-  cmp ecx, 4
-  jle sum_loop ; repeats for ecx = 1, 2, 3, 4 (eax = 10)
+  add rax, rcx      ; body
+  inc rcx           ; update
+  cmp rcx, 5        ; test
+  jl sum_loop       ; repeat while rcx < 5
 ```
 
-Tracing the first and last iterations catches most off-by-one bugs before you run the code.
+The loop runs for `rcx = 1, 2, 3, 4`, ending with `rax = 10` and `rcx = 5`. If the counter steps by 2, make sure the exit comparison matches the values the counter actually reaches—for example, adding 2, 4, 6, 8, and 10 leaves the counter at 12, so `cmp rcx, 12` with `jl` stops correctly. Trace the first and last passes by hand and always ensure the tested value changes toward the exit condition; the simulator's 10,000-step cap catches runaway loops but should never be needed by a correct one.
 
-### 10. Saving and restoring registers on the stack
+### 10. Saving registers and the x86-64 stack discipline
 
-With only six general-purpose registers, code often needs to borrow a register temporarily without losing what it already holds. Pushing a value onto the stack before overwriting the register—and popping it back afterward—keeps data safe.
-
-The golden rule is **balance**: every `push` must have a matching `pop` in reverse order so `esp` returns to its starting address:
+When a register's value must survive other work, save a copy with `push` and retrieve it later with `pop`. Because the 64-bit stack is LIFO and moves 8 bytes per slot, pops must retrieve saved values in the reverse order from the pushes. A matched push and pop returns `rsp` to its earlier address, keeping the stack **balanced**:
 
 ```asm
-mov eax, 99
-push eax       ; save 99 on the stack (esp = 0x0FFC)
-mov eax, 10    ; reuse eax for temporary work
-add eax, 5     ; eax = 15
-pop eax        ; restore 99 (esp = 0x1000)
+mov rax, 99
+push rax       ; save 99 on the stack (rsp = 0x0FF8)
+mov rax, 10    ; reuse rax for temporary work
+add rax, 5     ; rax = 15
+pop rcx        ; rcx = 99, rsp = 0x1000
 ```
 
-If you push two registers, `eax` then `ebx`, pop `ebx` first and `eax` second. Restoring into a different register also lets you move a saved value cleanly after reusing the original register.
+If you push `rax` and then `rbx`, pop the saved `rbx` value first and the saved `rax` value second. Pushing two registers and popping them into the same registers in reverse order also swaps the two values.
+
+Real x86-64 code follows a **calling convention** so separately compiled functions agree on registers and stack alignment. Under the System V AMD64 convention (Linux, macOS, and others), integer arguments use `rdi`, `rsi`, `rdx`, `rcx`, `r8`, and `r9`, return values use `rax`, and callee-saved registers include `rbx`, `rbp`, and `r12`–`r15`. Under the Microsoft x64 convention (Windows), the first four integer arguments are `rcx`, `rdx`, `r8`, and `r9`, and `rdi` and `rsi` are also callee-saved. Both conventions keep the stack 16-byte aligned at calls. This simulator has no `call` or `ret` and enforces 8-byte stack alignment, so those conventions are background for reading real code while the runnable tasks practise 8-byte pushes, pops, and balanced stack cleanup.
 
 ---
 

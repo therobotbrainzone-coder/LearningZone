@@ -20,7 +20,7 @@ Then open <http://127.0.0.1:5173>. Press Ctrl+C in the terminal to stop the serv
 - `src/data/goals.js` holds goal project content separately from course lesson data.
 - `src/data/review-questions.js` holds the mastery and practice question banks.
 - `src/core/progress.js` reads and writes the existing localStorage progress records.
-- `src/core/x86-simulator.js` parses and runs the course's assembly programs.
+- `src/core/x86-simulator.js` parses and runs the course's x86-64 assembly programs. It is a teaching subset with 64-bit registers, 64-bit BigInt arithmetic and flags, and an 8-byte-slot stack; it is not a full x86-64 CPU emulator.
 - `src/ui/review.js` renders mastery and practice flows.
 
 Lesson modules export the same lesson objects used by the app. Keep their order in the course module stable so existing lesson indexes and saved progress continue to line up.

@@ -1,52 +1,52 @@
 /**
- * x86 calculator goal project definitions and UI controller.
+ * x86-64 calculator goal project definitions and UI controller.
  *
  * This module has no imports from `src/app.js` or shared data files; callers
  * inject DOM helpers, progress persistence, simulator dependencies, and
  * navigation callbacks into `createGoalProjectUI`.
  */
 
-const CALCULATOR_ANSWERS = op => ({eax: [16, 8, 48][op - 1]});
+const CALCULATOR_ANSWERS = op => ({rax: [16, 8, 48][op - 1]});
 
 /**
- * Ordered parts for the x86 "Build a calculator" goal project.
+ * Ordered parts for the x86-64 "Build a calculator" goal project.
  * Each part runs after all earlier saved parts (`state.build[0..k-1]`).
  */
 export const PARTS = [
   {
     t: "Create the variables",
     need: ["mov"],
-    task: "Registers are your calculator’s variables. Put the first number, 12, in `eax` and the second, 4, in `ebx`. Leave `ecx` alone: it will be the operation key.",
+    task: "Registers are your calculator’s variables. Put the first number, 12, in `rax` and the second, 4, in `rbx`. Leave `rcx` alone: it will be the operation key.",
     start: "; calculator variables\n",
-    want: () => ({eax: 12, ebx: 4})
+    want: () => ({rax: 12, rbx: 4})
   },
   {
     t: "Add and subtract",
     need: ["add", "sub"],
-    task: "Store `eax + ebx` in `edx` and `eax - ebx` in `esi`. Keep `eax` and `ebx` unchanged.",
+    task: "Store `rax + rbx` in `rdx` and `rax - rbx` in `rsi`. Keep `rax` and `rbx` unchanged.",
     start: "; add and subtract\n",
-    want: () => ({eax: 12, ebx: 4, edx: 16, esi: 8})
+    want: () => ({rax: 12, rbx: 4, rdx: 16, rsi: 8})
   },
   {
     t: "Multiply",
     need: ["imul"],
-    task: "Store `eax × ebx` in `edi`. Keep your earlier values unchanged.",
+    task: "Store `rax × rbx` in `rdi`. Keep your earlier values unchanged.",
     start: "; multiply\n",
-    want: () => ({eax: 12, ebx: 4, edx: 16, esi: 8, edi: 48})
+    want: () => ({rax: 12, rbx: 4, rdx: 16, rsi: 8, rdi: 48})
   },
   {
     t: "Operation keys",
     need: ["cmp", "j"],
     keys: true,
-    task: "`ecx` now holds the key pressed: 1 is add, 2 is subtract, 3 is multiply. Use `cmp` and jumps to copy the matching result into `eax`.",
-    start: "; choose the answer using ecx\n",
+    task: "`rcx` now holds the key pressed: 1 is add, 2 is subtract, 3 is multiply. Use `cmp` and jumps to copy the matching result into `rax`.",
+    start: "; choose the answer using rcx\n",
     want: CALCULATOR_ANSWERS
   },
   {
     t: "Memory button",
     need: ["push", "pop", "mov"],
     keys: true,
-    task: "`push` the answer to save it, clear the screen with `mov eax, 0`, then `pop` the answer back into `eax`.",
+    task: "`push` the answer to save it, clear the screen with `mov rax, 0`, then `pop` the answer back into `rax`.",
     start: "; memory save and recall\n",
     want: CALCULATOR_ANSWERS
   }
@@ -67,11 +67,11 @@ const DEFAULT_MAX_STEPS = 10000;
  *   Switches the app into the x86 calculator project context (theme, course key,
  *   loaded progress state `s`, optional initial register map `init`, and course
  *   object `c`) and resets any app-level machine reference.
- * @param {object} deps.simulator - x86 simulator constants and execution helpers.
- * @param {string[]} deps.simulator.R - Ordered register names to display.
- * @param {number} deps.simulator.TOP - Initial top-of-stack address.
- * @param {number} deps.simulator.LOW - Lowest valid stack address.
- * @param {(value: number) => string} deps.simulator.hex - Formats stack addresses as hex.
+ * @param {object} deps.simulator - x86-64 simulator constants and execution helpers.
+ * @param {string[]} deps.simulator.R - Ordered 64-bit register names to display.
+ * @param {bigint} deps.simulator.TOP - Initial top-of-stack address.
+ * @param {bigint} deps.simulator.LOW - Lowest valid stack address.
+ * @param {(value: bigint|number) => string} deps.simulator.hex - Formats stack addresses as 64-bit hex.
  * @param {(src: string, initialRegisters?: object) => object} deps.simulator.createMachine
  *   Assembles source code and returns a fresh machine instance.
  * @param {(machine: object) => void} deps.simulator.tickMachine
@@ -139,7 +139,9 @@ export function createGoalProjectUI({
   }
 
   function defaultRegisters(init = {}) {
-    return {...Object.fromEntries(R.map(name => [name, 0])), esp: TOP, ...init};
+    const registers = {...Object.fromEntries(R.map(name => [name, 0n])), rsp: TOP};
+    for (const [name, value] of Object.entries(init)) registers[name] = BigInt(value);
+    return registers;
   }
 
   function renderMachine(machine, msg = "", cls = "", init = {}) {
@@ -151,12 +153,12 @@ export function createGoalProjectUI({
     const r = machine ? machine.r : defaultRegisters(init);
     const hot = machine ? machine.hot.split(" ") : [];
     $("cpu").innerHTML = R.map(name =>
-      `<div class="reg ${hot.includes(name) ? "hot" : ""}"><span>${name}</span><b>${name == "esp" ? hex(r[name]) : r[name]}</b></div>`
+      `<div class="reg ${hot.includes(name) ? "hot" : ""}"><span>${name}</span><b>${name == "rsp" ? hex(r[name]) : r[name]}</b></div>`
     ).join("");
     let rows = "";
-    if (r.esp >= LOW && r.esp % 4 == 0) {
-      for (let at = r.esp; at < TOP; at += 4) {
-        rows += `<div class="reg"><span>${hex(at)}${at == r.esp ? " ← esp" : ""}</span><b>${machine ? machine.mem[at] | 0 : 0}</b></div>`;
+    if (r.rsp >= LOW && r.rsp < TOP && r.rsp % 8n === 0n) {
+      for (let at = r.rsp; at < TOP; at += 8n) {
+        rows += `<div class="reg"><span>${hex(at)}${at == r.rsp ? " ← rsp" : ""}</span><b>${machine ? (machine.mem[at] ?? 0n) : 0}</b></div>`;
       }
     }
     $("stack").innerHTML = "Stack (top first)" + (rows || `<div class="reg">empty</div>`);
@@ -168,7 +170,7 @@ export function createGoalProjectUI({
 
   function makeMachine(src, op, init) {
     const machine = createMachine(src, init);
-    machine.r.ecx = op;
+    machine.r.rcx = BigInt(op);
     return machine;
   }
 
@@ -183,8 +185,8 @@ export function createGoalProjectUI({
   }
 
   function checkKeyGuard(machine) {
-    if (machine.prog.some(x => x.a[0] == "ecx" && x.op != "cmp" && x.op != "push")) {
-      throw Error("Don’t change ecx. It holds the operation key.");
+    if (machine.prog.some(x => x.a[0] == "rcx" && x.op != "cmp" && x.op != "push")) {
+      throw Error("Don’t change rcx. It holds the operation key.");
     }
   }
 
@@ -205,7 +207,7 @@ export function createGoalProjectUI({
     for (const op of part.keys ? [1, 2, 3] : [0]) {
       const m = finishRun(makeMachine(src, op, init));
       const bad = Object.entries(part.want(op)).find(([r, v]) => m.r[r] != v);
-      if (bad || m.r.esp != TOP) {
+      if (bad || m.r.rsp != TOP) {
         failedMachine = m;
         fail = (op ? "With key " + op + ", " : "") + (bad
           ? bad[0] + " should be " + bad[1] + " but is " + m.r[bad[0]] + "."

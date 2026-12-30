@@ -1,19 +1,19 @@
 # Learning Zone: ten-section course outline
 
-This outline keeps every existing lesson in its current position and appends lessons until each course has exactly ten sections. The current `main` branch has 5 x86 lessons, 4 Calculus lessons, 3 electrical engineering lessons, 5 Binary lessons, and 5 Geometry lessons. Therefore, this adds 5, 6, 7, 5, and 5 lessons respectively (28 additions total).
+This outline lists the ten sections for each course. All courses keep their existing lesson positions and saved-progress slots. The x86 course has been overhauled to x86-64 while the Calculus 1, electrical engineering, Binary basics, and Geometry courses are unchanged.
 
-## x86 assembly
+## x86-64 assembly
 
-1. **Registers and mov** — Explain registers as CPU storage and use `mov` to copy values.
-2. **Adding and subtracting** — Change register values with `add` and `sub` and interpret basic flags.
-3. **inc, dec and imul** — Increment, decrement, and multiply register values.
+1. **Registers and mov** — Use 64-bit general-purpose registers and copy values with `mov`.
+2. **Adding and subtracting** — Change 64-bit register values with `add` and `sub` and interpret ZF, SF, CF, and OF.
+3. **inc, dec and imul** — Increment, decrement, and multiply 64-bit register values and understand which flags they update.
 4. **Compare, jump and loop** — Compare values, branch on conditions, and repeat a simple loop.
-5. **The stack: push and pop** — Use the stack's last-in, first-out behavior and track `esp`.
-6. **Bitwise logic: and, or and xor** — Apply bitwise instructions to set, clear, and toggle bits.
-7. **Reading the flags** — Relate arithmetic results to ZF, SF, CF, and OF.
-8. **Signed comparisons and conditional jumps** — Choose `jg`, `jl`, `jge`, and `jle` for signed comparisons.
+5. **The 64-bit stack: push and pop** — Use the stack's last-in, first-out behavior with 8-byte slots and track `rsp`.
+6. **Bitwise logic: and, or and xor** — Apply 64-bit bitwise instructions to set, clear, and toggle bits.
+7. **Reading flags and conditional branches** — Relate 64-bit arithmetic results to ZF, SF, CF, and OF and choose equality-conditioned jumps.
+8. **Signed and unsigned comparisons** — Choose signed jumps (`jg`, `jl`, `jge`, `jle`) and unsigned jumps (`ja`, `jb`, `jae`, `jbe`) for the right interpretation.
 9. **Designing reliable loops** — Build loops with clear counters, exit conditions, and accumulated results.
-10. **Saving and restoring registers on the stack** — Preserve register values with balanced `push` and `pop` operations.
+10. **Saving registers and the x86-64 stack discipline** — Preserve register values with balanced 64-bit `push` and `pop` operations and understand calling-convention register roles.
 
 ## Calculus 1
 
