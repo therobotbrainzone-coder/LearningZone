@@ -1,5 +1,6 @@
 import { COURSES } from "./data/course-catalog.js";
 import { GOALS } from "./data/goals.js";
+import { COURSE_PROJECTS } from "./data/course-projects.js";
 import { X86 } from "./data/courses/x86.js";
 import { MQ, TOPIC, EXTRA } from "./data/review-questions.js";
 import { loadProgress, saveProgress } from "./core/progress.js";
@@ -7,6 +8,7 @@ import { R, TOP, LOW, hex, createMachine, tickMachine } from "./core/x86-simulat
 import { createReviewUI } from "./ui/review.js";
 import { createLessonFlow } from "./ui/lesson-flow.js";
 import { createCourseHomeUI } from "./ui/course-home.js";
+import { createCourseProjectUI } from "./ui/course-projects.js";
 import { createGoalProjectUI, PARTS } from "./ui/goal-project.js";
 
 const $ = id => document.getElementById(id);
@@ -89,17 +91,29 @@ const goalProject = createGoalProjectUI({
   onMachineChange: machine => { M = machine; }
 });
 
+const courseProjects = createCourseProjectUI({
+  $, COURSES, GOALS, projects: COURSE_PROJECTS, fmt, save,
+  activateProject: courseIndex => {
+    const course = COURSES[courseIndex];
+    theme(courseIndex);
+    L = course.lessons;
+    KEY = course.key;
+    S = load(KEY);
+    M = null;
+    return S;
+  }
+});
 function home() {
   homeUI.home();
 }
 
 const homeUI = createCourseHomeUI({
-  $, COURSES, GOALS, goalParts: PARTS, MQ, TOPIC, EXTRA, load,
+  $, COURSES, GOALS, goalParts: PARTS, goalProjects: COURSE_PROJECTS, MQ, TOPIC, EXTRA, load,
   startCourse: (index, lessonIndex) => {
     start(COURSES[index]);
     if (lessonIndex !== undefined) open(lessonIndex);
   },
-  openGoalProject: (courseIndex, partIndex) => goalProject.openPart(partIndex),
+  openGoalProject: (courseIndex, partIndex) => courseIndex == 0 ? goalProject.openPart(partIndex) : courseProjects.openPart(courseIndex, partIndex),
   openPractice: index => review.practice(index),
   openMastery: index => review.mastery(index),
   lockLesson,

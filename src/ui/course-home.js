@@ -46,6 +46,7 @@ export function createCourseHomeUI({
   COURSES,
   GOALS,
   goalParts,
+  goalProjects = [],
   MQ,
   TOPIC,
   EXTRA,
@@ -116,14 +117,16 @@ export function createCourseHomeUI({
     document.body.dataset.c = "hub";
     const all = COURSES.map((c, i) => {
       const s = load(c.key), n = c.lessons.filter((l, k) => s.done[k]).length, t = c.lessons.length;
-      return {i, c, s, n, t, g: GOALS[i], pct: t ? Math.round(n / t * 100) : 0, cls: t && n == t ? "complete" : n ? "active" : "", status: !t ? "Coming soon" : n == t ? "Complete" : n ? "In progress" : "Not started"};
+      const parts = i == 0 ? goalParts : goalProjects[i - 1] || [];
+      const projectDone = i == 0 ? (s.build || []).filter(Boolean).length : (s.proj || []).filter(Boolean).length;
+      return {i, c, s, n, t, g: GOALS[i], parts, projectDone, projectTotal: parts.length, pct: t ? Math.round(n / t * 100) : 0, cls: t && n == t ? "complete" : n ? "active" : "", status: !t ? "Coming soon" : n == t ? "Complete" : n ? "In progress" : "Not started"};
     });
     const built = (all[0].s.build || []).filter(Boolean).length;
     const sum = f => all.reduce((a, x) => a + f(x), 0);
     $("title").textContent = "Learning Zone";
     $("nav").innerHTML = "";
     $("home").hidden = $("reset").hidden = true;
-    $("stats").innerHTML = `<div class="tiles"><div class="tile"><b>${sum(x => x.s.xp)}</b>XP</div><div class="tile"><b>${sum(x => x.n)}/${sum(x => x.t)}</b>lessons</div><div class="tile"><b>${sum(x => x.t > 0 && (x.i == 0 ? built == goalParts.length : x.n == x.t))}/${all.filter(x => x.t > 0).length}</b>goals</div></div>`;
+    $("stats").innerHTML = `<div class="tiles"><div class="tile"><b>${sum(x => x.s.xp)}</b>XP</div><div class="tile"><b>${sum(x => x.n)}/${sum(x => x.t)}</b>lessons</div><div class="tile"><b>${sum(x => x.t > 0 && x.projectTotal > 0 && x.projectDone == x.projectTotal)}/${all.filter(x => x.t > 0 && x.projectTotal > 0).length}</b>goals</div></div>`;
     const v = $("view");
     v.innerHTML = `<nav aria-label="Home"><button data-t="courses">Courses</button><button data-t="goals">Goals</button><button data-t="practice">Practice</button><button data-t="mastery">Mastery</button></nav><div id="list"></div>`;
     v.querySelectorAll("[data-t]").forEach(b => {
@@ -133,7 +136,7 @@ export function createCourseHomeUI({
         home();
       };
     });
-    all.forEach(({i, c, s, n, t, g, pct, cls, status}) => {
+    all.forEach(({i, c, s, n, t, g, projectDone, projectTotal, pct, cls, status}) => {
       if (!t) {
         const d = document.createElement("div");
         d.className = "card";
@@ -143,15 +146,15 @@ export function createCourseHomeUI({
       }
       if (tab == "practice") return practiceCard(c, s, n);
       if (tab == "mastery") return masteryCard(c, s, n);
-      const d = document.createElement("div"), goals = tab == "goals", proj = goals && i == 0;
+      const d = document.createElement("div"), goals = tab == "goals", proj = goals;
       d.className = "card";
       if (proj) {
-        pct = built * 100 / goalParts.length;
-        cls = built == goalParts.length ? "complete" : built ? "active" : "";
-        status = built == goalParts.length ? "Complete" : built ? "In progress" : "Not started";
+        pct = projectTotal ? Math.round(projectDone / projectTotal * 100) : 0;
+        cls = projectDone == projectTotal ? "complete" : projectDone ? "active" : "";
+        status = projectDone == projectTotal ? "Complete" : projectDone ? "In progress" : "Not started";
       }
-      d.innerHTML = `<span class="status ${cls}">${status}</span>${s.gold ? '<span class="status gold">★ Golden mastery</span>' : ""}<h2>${goals ? g.name : c.name}</h2><div>${goals ? c.name + ". " + g.about : c.blurb + "<br>Goal: " + g.name}</div><div class="bar"><i style="width:${pct}%"></i></div><small>${proj ? built + " of " + goalParts.length + " parts built" : n + " of " + t + " lessons"}, ${pct}%, ${s.xp} XP</small>`;
-      if (proj) goalParts.forEach((p, k) => {
+      d.innerHTML = `<span class="status ${cls}">${status}</span>${s.gold ? '<span class="status gold">★ Golden mastery</span>' : ""}<h2>${goals ? g.name : c.name}</h2><div>${goals ? c.name + ". " + g.about : c.blurb + "<br>Goal: " + g.name}</div><div class="bar"><i style="width:${pct}%"></i></div><small>${proj ? projectDone + " of " + projectTotal + " project parts complete" : n + " of " + t + " lessons"}, ${pct}%, ${s.xp} XP</small>`;
+      if (proj && i == 0) goalParts.forEach((p, k) => {
         const have = (s.build || [])[k], prior = k == 0 || (s.build || [])[k - 1];
         const ready = s.done[k] && prior;
         const b = makeButton((have ? "✓ " : ready ? "▶ " : "Locked: ") + "Part " + (k + 1) + ": " + p.t + (ready || have ? "" : !s.done[k] ? " (finish lesson " + (k + 1) + ")" : " (build part " + k + " first)"), "step", () => {
@@ -159,6 +162,15 @@ export function createCourseHomeUI({
           if (!s.done[k]) return lockLesson(c, s, k + 1);
           const m = goalParts.findIndex((x, index) => !(s.build || [])[index]);
           popup("This part is locked because you haven’t built part " + (m + 1) + " yet. Go to that part now?", "Go to part " + (m + 1), () => openGoalProject(i, m));
+        });
+        if (!ready && !have) b.classList.add("locked");
+        d.append(b);
+      });
+      else if (proj) (goalProjects[i - 1] || []).forEach((p, k) => {
+        const have = (s.proj || [])[k], ready = !!s.done[k];
+        const b = makeButton((have ? "✓ " : ready ? "▶ " : "Locked: ") + "Part " + (k + 1) + ": " + p.t + (ready || have ? "" : " (finish lesson " + (k + 1) + ")"), "step", () => {
+          if (ready || have) return openGoalProject(i, k);
+          lockLesson(c, s, k + 1);
         });
         if (!ready && !have) b.classList.add("locked");
         d.append(b);
