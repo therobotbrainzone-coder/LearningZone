@@ -38,7 +38,10 @@ export function createLessonFlow({
     const lesson = lessons[lessonIndex], view = $("view");
     if (step === 0) {
       view.innerHTML = `<h2>${lesson.t}</h2>${lesson.read}<button class="main" id="go">Start quiz</button>`;
-      $("go").onclick = () => { setState({step: 1}); render(); };
+      $("go").onclick = () => {
+        setState({step: 1, questionIndex: questionIndex >= lesson.q.length ? 0 : questionIndex});
+        render();
+      };
     } else if (step === 1) {
       const [question, options, answer, explanation] = lesson.q[questionIndex];
       view.innerHTML = `<p>Question ${questionIndex + 1} of ${lesson.q.length}</p><h2>${fmt(question)}</h2><div id="opts"></div><p id="fb" aria-live="polite"></p><div class="row"><button class="main" id="sub" disabled>Submit</button><button id="back">Reread lesson</button></div>`;

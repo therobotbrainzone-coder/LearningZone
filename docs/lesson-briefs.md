@@ -12,7 +12,7 @@ This document provides one concise, beginner-friendly reading brief for each of 
 
 ---
 
-## x86-64 assembly
+## Intro to x86-64 assembly
 
 ### 1. Registers and mov
 

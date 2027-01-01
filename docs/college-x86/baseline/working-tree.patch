@@ -1,0 +1,206 @@
+diff --git a/docs/course-outline.md b/docs/course-outline.md
+index 0fa6490..559b01c 100644
+--- a/docs/course-outline.md
++++ b/docs/course-outline.md
+@@ -1,8 +1,8 @@
+ # Learning Zone: ten-section course outline
+ 
+-This outline lists the ten sections for each course. All courses keep their existing lesson positions and saved-progress slots. The x86 course has been overhauled to x86-64 while the Calculus 1, electrical engineering, Binary basics, and Geometry courses are unchanged.
++This outline lists the ten sections for each course. All courses keep their existing lesson positions and saved-progress slots. The x86 course is an introduction to x86-64 assembly; a separate college-level x86-64 course is planned. Calculus 1, electrical engineering, Binary basics, and Geometry are unchanged.
+ 
+-## x86-64 assembly
++## Intro to x86-64 assembly
+ 
+ 1. **Registers and mov** — Use 64-bit general-purpose registers and copy values with `mov`.
+ 2. **Adding and subtracting** — Change 64-bit register values with `add` and `sub` and interpret ZF, SF, CF, and OF.
+diff --git a/docs/lesson-briefs.md b/docs/lesson-briefs.md
+index ff6c1f9..7d6a328 100644
+--- a/docs/lesson-briefs.md
++++ b/docs/lesson-briefs.md
+@@ -12,7 +12,7 @@ This document provides one concise, beginner-friendly reading brief for each of
+ 
+ ---
+ 
+-## x86-64 assembly
++## Intro to x86-64 assembly
+ 
+ ### 1. Registers and mov
+ 
+diff --git a/index.html b/index.html
+index 741415f..6aabe0e 100644
+--- a/index.html
++++ b/index.html
+@@ -3,8 +3,8 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+-<title>Learning Zone: x86-64, calculus and circuits</title>
+-<meta name="claude:search" content="Learning Zone: Short courses in binary basics, x86-64 assembly, Calculus 1 and introductory electrical engineering, in the style of Duolingo or Coddy. Each lesson has a reading, a multiple choice quiz and a practice task, including a simulated 64-bit CPU with registers, flags and an 8-byte-slot stack for assembly. Each course has its own theme (x86-64 is black and green), with progress and XP.">
++<title>Learning Zone: intro to x86-64, calculus and circuits</title>
++<meta name="claude:search" content="Learning Zone: Short courses in binary basics, introductory x86-64 assembly, Calculus 1 and introductory electrical engineering, in the style of Duolingo or Coddy. Each lesson has a reading, a multiple choice quiz and a practice task, including a simulated 64-bit CPU with registers, flags and an 8-byte-slot stack for assembly. Each course has its own theme (x86-64 is black and green), with progress and XP.">
+ <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+ <link rel="stylesheet" href="./src/styles.css">
+ </head>
+@@ -16,6 +16,18 @@
+ <nav id="nav" aria-label="Lessons"></nav>
+ <section id="view"></section>
+ <div class="row" id="foot"><button id="reset">Reset progress</button></div>
++<footer id="agent-signatures" aria-label="Agent signatures">
++<p>Agent signatures:</p>
++<ul>
++<li data-agent="opencode">OpenCode</li>
++<li data-agent="antigravity">Antigravity</li>
++<li data-agent="acp-mistral-vibe">Mistral Vibe</li>
++<li data-agent="acp-goose">Goose</li>
++<li data-agent="githubCopilot">GitHub Copilot</li>
++<li data-agent="kiro">Kiro</li>
++<li data-agent="pi">Pi</li>
++</ul>
++</footer>
+ </main>
+ <script type="module" src="./src/app.js"></script>
+ </body>
+diff --git a/src/app.js b/src/app.js
+index a96a61f..8a9ca79 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -1,6 +1,7 @@
+ import { COURSES } from "./data/course-catalog.js";
+ import { GOALS } from "./data/goals.js";
+ import { COURSE_PROJECTS } from "./data/course-projects.js";
++import { PROGRAMS } from "./data/programs.js";
+ import { X86 } from "./data/courses/x86.js";
+ import { MQ, TOPIC, EXTRA } from "./data/review-questions.js";
+ import { loadProgress, saveProgress } from "./core/progress.js";
+@@ -108,7 +109,7 @@ function home() {
+ }
+ 
+ const homeUI = createCourseHomeUI({
+-  $, COURSES, GOALS, goalParts: PARTS, goalProjects: COURSE_PROJECTS, MQ, TOPIC, EXTRA, load,
++  $, COURSES, PROGRAMS, GOALS, goalParts: PARTS, goalProjects: COURSE_PROJECTS, MQ, TOPIC, EXTRA, load,
+   startCourse: (index, lessonIndex) => {
+     start(COURSES[index]);
+     if (lessonIndex !== undefined) open(lessonIndex);
+diff --git a/src/data/course-catalog.js b/src/data/course-catalog.js
+index 9618d2f..d71d055 100644
+--- a/src/data/course-catalog.js
++++ b/src/data/course-catalog.js
+@@ -6,7 +6,7 @@ import { GEO } from "./courses/geometry.js";
+ import { NEW_COURSE } from "./courses/new-course.js";
+ 
+ export const COURSES=[
+-{name:"x86-64 assembly",blurb:"64-bit registers, arithmetic, flags, loops, the stack and calling conventions",key:"register-run",lessons:X86},
++{name:"Intro to x86-64 assembly",blurb:"A beginner introduction to 64-bit registers, arithmetic, flags, loops and the stack",key:"register-run",lessons:X86},
+ {name:"Calculus 1",blurb:"Limits, derivatives and integrals",key:"register-run-calc",lessons:CALC},
+ {name:"Intro to electrical engineering",blurb:"Ohm's law, circuits and power",key:"register-run-ee",lessons:EE},
+ {name:"Binary basics",blurb:"Start here before x86: counting, hex and bit logic",key:"learning-zone-bin",lessons:BIN},
+diff --git a/src/data/goals.js b/src/data/goals.js
+index 787584b..7c0d06a 100644
+--- a/src/data/goals.js
++++ b/src/data/goals.js
+@@ -1,5 +1,5 @@
+ export const GOALS=[
+-{name:"Build a calculator",about:"Write x86-64 assembly that computes with 64-bit registers, controls flow with flags and loops, and saves values on the 64-bit stack to build a working calculator.",skills:["Store and copy 64-bit values in registers with mov","Add and subtract 64-bit register values and read basic flags","Increment, decrement and multiply with inc, dec and imul","Compare values, branch on conditions and repeat a loop","Push and pop 8-byte values on the 64-bit stack and track rsp","Set, clear and toggle bits with and, or and xor","Predict ZF, SF, CF and OF from 64-bit arithmetic results","Choose signed jumps (jg, jl, jge, jle) and unsigned jumps (ja, jb, jae, jbe) correctly","Build loops with clear counters, exit conditions and accumulated results","Save and restore registers with balanced 64-bit push and pop"]},
++{name:"Build a calculator",about:"Write introductory x86-64 assembly that computes with 64-bit registers, controls flow with flags and loops, and saves values on the 64-bit stack to build a working calculator.",skills:["Store and copy 64-bit values in registers with mov","Add and subtract 64-bit register values and read basic flags","Increment, decrement and multiply with inc, dec and imul","Compare values, branch on conditions and repeat a loop","Push and pop 8-byte values on the 64-bit stack and track rsp","Set, clear and toggle bits with and, or and xor","Predict ZF, SF, CF and OF from 64-bit arithmetic results","Choose signed jumps (jg, jl, jge, jle) and unsigned jumps (ja, jb, jae, jbe) correctly","Build loops with clear counters, exit conditions and accumulated results","Save and restore registers with balanced 64-bit push and pop"]},
+ {name:"Model a rocket’s flight",about:"Use limits, derivative rules and definite integrals to model a rocket’s height, speed and acceleration, and optimize its flight.",skills:["Evaluate limits as an input approaches a point","Differentiate powers and constants with the power rule","Differentiate composite functions with the chain rule","Find antiderivatives and signed area, including + C","Differentiate products using the product rule","Differentiate quotients using the quotient rule","Differentiate exponential and natural-log functions with the chain rule","Differentiate sine and cosine, including simple compositions","Locate and classify extrema using critical points","Evaluate definite integrals with the Fundamental Theorem"]},
+ {name:"Design an LED circuit",about:"Analyze DC circuits with Ohm’s law and Kirchhoff’s laws, choose safe resistor values and predict capacitor timing to design a working LED circuit.",skills:["Apply Ohm’s law to relate voltage, current and resistance","Combine series and parallel resistors and identify shared quantities","Calculate electrical power with P = V × I and Ohm’s law","Apply Kirchhoff’s current law at a circuit node","Apply Kirchhoff’s voltage law around a closed loop","Calculate output voltage using a voltage divider","Select an LED current-limiting resistor from supply and LED values","Calculate resistor power dissipation and choose a safe rating","Relate charge, voltage and capacitance for a capacitor","Predict RC charging and discharging with the RC time constant"]},
+ {name:"Decode a secret message",about:"Read, convert and manipulate bits, bytes, hexadecimal and ASCII with bitwise logic and two’s complement to decode a secret message.",skills:["Read and write positional binary numbers using powers of two","Group bits into bytes and convert binary, decimal and hexadecimal","Evaluate AND, OR, XOR and NOT on bits","Predict how left and right shifts change bit patterns and values","Represent small negative numbers in two’s complement","Add binary numbers and carry between bit positions","Subtract binary values and verify results with two’s complement","Use AND, OR and XOR masks to inspect, set, clear and toggle bits","Interpret ASCII character codes as byte values","Determine n-bit signed ranges and recognize overflow"]},
+diff --git a/src/ui/course-home.js b/src/ui/course-home.js
+index ac5151d..2237f03 100644
+--- a/src/ui/course-home.js
++++ b/src/ui/course-home.js
+@@ -1,7 +1,7 @@
+ /**
+  * Home screen and course overview UI.
+  *
+- * Renders the Courses, Goals, Practice, and Mastery tabs, course and goal
++ * Renders the Courses, Programs, Goals, Practice, and Mastery tabs, course and goal
+  * summary cards, progress tiles, and the home navigation. The module only
+  * reads saved progress and routes navigation through callbacks; lesson flows,
+  * review flows, goal-project execution, and progress storage stay outside it.
+@@ -38,12 +38,13 @@
+  * - `getTab()`: returns the active tab name.
+  */
+ 
+-const TABS = ["courses", "goals", "practice", "mastery"];
++const TABS = ["courses", "programs", "goals", "practice", "mastery"];
+ const THEMES = ["x86", "calc", "ee", "bin", "geo", "hub"];
+ 
+ export function createCourseHomeUI({
+   $,
+   COURSES,
++  PROGRAMS = [],
+   GOALS,
+   goalParts,
+   goalProjects = [],
+@@ -128,7 +129,7 @@ export function createCourseHomeUI({
+     $("home").hidden = $("reset").hidden = true;
+     $("stats").innerHTML = `<div class="tiles"><div class="tile"><b>${sum(x => x.s.xp)}</b>XP</div><div class="tile"><b>${sum(x => x.n)}/${sum(x => x.t)}</b>lessons</div><div class="tile"><b>${sum(x => x.t > 0 && x.projectTotal > 0 && x.projectDone == x.projectTotal)}/${all.filter(x => x.t > 0 && x.projectTotal > 0).length}</b>goals</div></div>`;
+     const v = $("view");
+-    v.innerHTML = `<nav aria-label="Home"><button data-t="courses">Courses</button><button data-t="goals">Goals</button><button data-t="practice">Practice</button><button data-t="mastery">Mastery</button></nav><div id="list"></div>`;
++    v.innerHTML = `<nav aria-label="Home"><button data-t="courses">Courses</button><button data-t="programs">Programs</button><button data-t="goals">Goals</button><button data-t="practice">Practice</button><button data-t="mastery">Mastery</button></nav><div id="list"></div>`;
+     v.querySelectorAll("[data-t]").forEach(b => {
+       b.setAttribute("aria-current", b.dataset.t == tab);
+       b.onclick = () => {
+@@ -137,6 +138,7 @@ export function createCourseHomeUI({
+       };
+     });
+     all.forEach(({i, c, s, n, t, g, projectDone, projectTotal, pct, cls, status}) => {
++      if (tab == "programs") return;
+       if (!t) {
+         const d = document.createElement("div");
+         d.className = "card";
+@@ -192,6 +194,22 @@ export function createCourseHomeUI({
+       }
+       $("list").append(d);
+     });
++    if (tab == "programs") PROGRAMS.forEach(program => {
++      const courses = program.courses.map(name => all.find(x => x.c.name == name)).filter(Boolean);
++      const done = courses.reduce((total, course) => total + course.n, 0);
++      const total = courses.reduce((sum, course) => sum + course.t, 0);
++      const d = document.createElement("div");
++      d.className = "card";
++      d.innerHTML = `<h2>${program.name}</h2><div>${program.blurb}</div><div class="bar"><i style="width:${total ? done / total * 100 : 0}%"></i></div><small>${done} of ${total} lessons complete across ${courses.length} courses</small>`;
++      courses.forEach(course => {
++        const row = document.createElement("div");
++        row.className = "row";
++        const button = makeButton(`${course.c.name} · ${course.n}/${course.t} lessons`, "main", () => startCourse(course.i));
++        row.append(button);
++        d.append(row);
++      });
++      $("list").append(d);
++    });
+     [...$("list").children].forEach((d, i) => {
+       d.dataset.c = THEMES[i];
+     });
+diff --git a/src/ui/goal-project.js b/src/ui/goal-project.js
+index f40e685..f19d161 100644
+--- a/src/ui/goal-project.js
++++ b/src/ui/goal-project.js
+@@ -195,8 +195,9 @@ export function createGoalProjectUI({
+     return part.need.filter(n => !mine.some(x => n == "j" ? x.op[0] == "j" : x.op == n));
+   }
+ 
+-  function checkPart(partIndex, ownCode, state, init = {}, selectedKey = 0) {
++  function checkPart(partIndex, ownCode, state, init = {}, selectedKey) {
+     const part = parts[partIndex];
++    if (selectedKey === undefined) selectedKey = part.keys ? 1 : 0;
+     const {saved, offset} = getSavedPrefix(state, partIndex);
+     const src = partIndex ? saved + "\n" + ownCode : ownCode;
+     const probe = makeMachine(src, selectedKey, init);
+diff --git a/src/ui/lesson-flow.js b/src/ui/lesson-flow.js
+index 332a5b4..6444e80 100644
+--- a/src/ui/lesson-flow.js
++++ b/src/ui/lesson-flow.js
+@@ -38,7 +38,10 @@ export function createLessonFlow({
+     const lesson = lessons[lessonIndex], view = $("view");
+     if (step === 0) {
+       view.innerHTML = `<h2>${lesson.t}</h2>${lesson.read}<button class="main" id="go">Start quiz</button>`;
+-      $("go").onclick = () => { setState({step: 1}); render(); };
++      $("go").onclick = () => {
++        setState({step: 1, questionIndex: questionIndex >= lesson.q.length ? 0 : questionIndex});
++        render();
++      };
+     } else if (step === 1) {
+       const [question, options, answer, explanation] = lesson.q[questionIndex];
+       view.innerHTML = `<p>Question ${questionIndex + 1} of ${lesson.q.length}</p><h2>${fmt(question)}</h2><div id="opts"></div><p id="fb" aria-live="polite"></p><div class="row"><button class="main" id="sub" disabled>Submit</button><button id="back">Reread lesson</button></div>`;

@@ -195,8 +195,9 @@ export function createGoalProjectUI({
     return part.need.filter(n => !mine.some(x => n == "j" ? x.op[0] == "j" : x.op == n));
   }
 
-  function checkPart(partIndex, ownCode, state, init = {}, selectedKey = 0) {
+  function checkPart(partIndex, ownCode, state, init = {}, selectedKey) {
     const part = parts[partIndex];
+    if (selectedKey === undefined) selectedKey = part.keys ? 1 : 0;
     const {saved, offset} = getSavedPrefix(state, partIndex);
     const src = partIndex ? saved + "\n" + ownCode : ownCode;
     const probe = makeMachine(src, selectedKey, init);

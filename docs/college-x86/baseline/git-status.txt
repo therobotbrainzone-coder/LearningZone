@@ -1,0 +1,11 @@
+﻿ M docs/course-outline.md
+ M docs/lesson-briefs.md
+ M index.html
+M  src/app.js
+ M src/data/course-catalog.js
+ M src/data/goals.js
+M  src/ui/course-home.js
+ M src/ui/goal-project.js
+ M src/ui/lesson-flow.js
+?? docs/college-x86/
+?? src/data/programs.js

@@ -1,8 +1,8 @@
 # Learning Zone: ten-section course outline
 
-This outline lists the ten sections for each course. All courses keep their existing lesson positions and saved-progress slots. The x86 course has been overhauled to x86-64 while the Calculus 1, electrical engineering, Binary basics, and Geometry courses are unchanged.
+This outline lists the ten sections for each course. All courses keep their existing lesson positions and saved-progress slots. The x86 course is an introduction to x86-64 assembly; a separate college-level x86-64 course is planned. Calculus 1, electrical engineering, Binary basics, and Geometry are unchanged.
 
-## x86-64 assembly
+## Intro to x86-64 assembly
 
 1. **Registers and mov** — Use 64-bit general-purpose registers and copy values with `mov`.
 2. **Adding and subtracting** — Change 64-bit register values with `add` and `sub` and interpret ZF, SF, CF, and OF.

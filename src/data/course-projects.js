@@ -127,4 +127,12 @@ export const GEO_PARTS = [
 ["A 10 m by 8 m rectangular floor has a 3 m by 4 m rectangular alcove added beside it. What is the total area in square metres?",92,"`10 × 8 = 80` and `3 × 4 = 12`; the total is `92` m²."],
 ["An L-shaped room is a 6 m by 4 m rectangle with a 2 m by 2 m square removed from one corner. What is its area in square metres?",20,"`24 − 4 = 20` m²."]]}];
 
-export const COURSE_PROJECTS = [CALC_PARTS, EE_PARTS, BIN_PARTS, GEO_PARTS];
+const COLLEGE_PARTS = [{t:"Capstone proposal",task:"Choose one bounded capstone option and outline its proposal, interface, implementation, tests, analysis, and defense.",qs:[]}];
+
+const ASSEMBLY_PARTS = [
+  {t:"Number Guessing Game",task:"Week 8 Project 1: build a Number Guessing Game in GAS Intel assembly on Linux using comparisons, branches, loops, and the provided I/O helper.",qs:[]},
+  {t:"Array Statistics Program",task:"Week 12 Project 2: implement System V-compliant procedures for array sum, average, minimum, and maximum with a test driver.",qs:[]},
+  {t:"Capstone",task:"Week 16 Capstone: design, implement, test, and present a multi-function assembly program combining arithmetic, loops, memory, arrays, procedures, stack, and bitwise operations.",qs:[]}
+];
+
+export const COURSE_PROJECTS = [CALC_PARTS, EE_PARTS, BIN_PARTS, GEO_PARTS, COLLEGE_PARTS, ASSEMBLY_PARTS];

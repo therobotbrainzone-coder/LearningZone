@@ -1,6 +1,7 @@
 import { COURSES } from "./data/course-catalog.js";
 import { GOALS } from "./data/goals.js";
 import { COURSE_PROJECTS } from "./data/course-projects.js";
+import { PROGRAMS } from "./data/programs.js";
 import { X86 } from "./data/courses/x86.js";
 import { MQ, TOPIC, EXTRA } from "./data/review-questions.js";
 import { loadProgress, saveProgress } from "./core/progress.js";
@@ -10,15 +11,18 @@ import { createLessonFlow } from "./ui/lesson-flow.js";
 import { createCourseHomeUI } from "./ui/course-home.js";
 import { createCourseProjectUI } from "./ui/course-projects.js";
 import { createGoalProjectUI, PARTS } from "./ui/goal-project.js";
+import { createCollegeCourseUI } from "./ui/college-course.js";
+import { loadCollegeProgress, collegeHomeViewModel } from "./core/college-progress.js";
 
 const $ = id => document.getElementById(id);
 const fmt = text => text.replace(/`([^`]+)`/g, "<code>$1</code>");
-let S, L, KEY, cur = 0, step = 0, qi = 0, M = null;
+let S, L, KEY, cur = 0, step = 0, qi = 0, M = null, activeCourse = null;
 const load = loadProgress;
 const save = () => saveProgress(KEY, S);
 
 function theme(i) {
-  document.body.dataset.c = ["x86", "calc", "ee", "bin", "geo"][i] || "hub";
+  const course = COURSES[i];
+  document.body.dataset.c = (course && course.theme) || "hub";
 }
 
 function popup(text, label, go) {
@@ -66,13 +70,20 @@ const review = createReviewUI({
   }
 });
 
-function start(course) {
+function start(course, lessonIndex) {
+  activeCourse = course;
   theme(COURSES.indexOf(course));
+  $("title").textContent = course.name;
+  $("home").hidden = false;
+  if (course.kind === "college") {
+    $("reset").hidden = true;
+    collegeUIFor(course).open(lessonIndex);
+    return;
+  }
   L = course.lessons;
   KEY = course.key;
   S = load(KEY);
-  $("title").textContent = course.name;
-  $("home").hidden = $("reset").hidden = false;
+  $("reset").hidden = false;
   open(Math.min(S.done.filter(Boolean).length, L.length - 1));
 }
 
@@ -104,18 +115,42 @@ const courseProjects = createCourseProjectUI({
   }
 });
 function home() {
+  activeCourse = null;
   homeUI.home();
 }
 
+const collegeControllers = new Map();
+function collegeUIFor(course) {
+  if (!collegeControllers.has(course.key)) {
+    collegeControllers.set(course.key, createCollegeCourseUI({
+      $, course,
+      onHome: () => home()
+    }));
+  }
+  return collegeControllers.get(course.key);
+}
+
 const homeUI = createCourseHomeUI({
-  $, COURSES, GOALS, goalParts: PARTS, goalProjects: COURSE_PROJECTS, MQ, TOPIC, EXTRA, load,
+  $, COURSES, PROGRAMS, GOALS, goalParts: PARTS, goalProjects: COURSE_PROJECTS, MQ, TOPIC, EXTRA, load,
+  loadCourse: course => course.kind === "college"
+    ? collegeHomeViewModel(course, loadCollegeProgress(course.key))
+    : load(course.key),
   startCourse: (index, lessonIndex) => {
-    start(COURSES[index]);
-    if (lessonIndex !== undefined) open(lessonIndex);
+    const course = COURSES[index];
+    start(course, lessonIndex);
+    if (lessonIndex !== undefined && course.kind !== "college") open(lessonIndex);
   },
-  openGoalProject: (courseIndex, partIndex) => courseIndex == 0 ? goalProject.openPart(partIndex) : courseProjects.openPart(courseIndex, partIndex),
-  openPractice: index => review.practice(index),
-  openMastery: index => review.mastery(index),
+  openGoalProject: (courseIndex, partIndex) => {
+    if (COURSES[courseIndex] && COURSES[courseIndex].kind === "college") {
+      activeCourse = COURSES[courseIndex];
+      theme(courseIndex);
+      const kind = activeCourse.assessmentPlan?.defaultAction || "capstone";
+      collegeUIFor(activeCourse).openAssessment(kind);
+    } else if (courseIndex == 0) goalProject.openPart(partIndex);
+    else courseProjects.openPart(courseIndex, partIndex);
+  },
+  openPractice: index => COURSES[index] && COURSES[index].kind === "college" ? start(COURSES[index]) : review.practice(index),
+  openMastery: index => COURSES[index] && COURSES[index].kind === "college" ? start(COURSES[index]) : review.mastery(index),
   lockLesson,
   popup
 });
@@ -203,6 +238,11 @@ function open(index) {
 
 let armed = false;
 $("reset").onclick = event => {
+  if (activeCourse && activeCourse.kind === "college") {
+    event.target.textContent = "Reset progress";
+    collegeUIFor(activeCourse).reset();
+    return;
+  }
   if (!armed) {
     armed = true;
     event.target.textContent = "Tap again to erase progress";

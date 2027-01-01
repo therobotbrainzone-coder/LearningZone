@@ -1,0 +1,4 @@
+.aider*
+
+# Local agent/overnight runner files and logs
+.overnight/
