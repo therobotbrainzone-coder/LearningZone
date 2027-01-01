@@ -1,6 +1,6 @@
 # College x86-64 Assembly - course package
 
-Status: **locked curriculum outline; shell and compatibility refactor landed; Week 1 lab authored; remaining lesson/lab content not authored yet.**
+Status: **locked curriculum outline; shell and compatibility refactor landed; Week 1 lesson and lab authored; remaining lesson/lab content not authored yet.**
 
 This package defines the new LearningZone course **College x86-64 Assembly** (catalog key `x86-assembly`). Its curriculum is based on the CS 101 Assembly Language and Computer Organization outline reviewed by the user, adapted to LearningZone's existing GAS Intel syntax and Linux System V AMD64 simulator/toolchain setup.
 
@@ -25,7 +25,7 @@ The existing college-level course is now **x86-64 Reverse Engineering & Security
 ## Immediate status
 
 - Outline: **locked** in `course-spec.md`.
-- New course shell: **in place** at `src/data/courses/x86-assembly/` (4 unit shells, 14 placeholder lessons, 13 placeholder labs, assessment plan with stable IDs) and routed through per-course college controllers.
-- New course authored content: **Week 1 lab** (`asm-w01-lab`) is authored and ready for container verification; all 14 lessons and the other 12 labs remain intentionally not ready.
+- New course shell: **in place** at `src/data/courses/x86-assembly/` (4 unit shells, 14 lesson modules with Week 1 authored, 13 lab modules with Week 1 authored, assessment plan with stable IDs) and routed through per-course college controllers.
+- New course authored content: **Week 1 lesson** (`asm-w01`) is authored with reading, quiz, and three simulated practice tasks; **Week 1 lab** (`asm-w01-lab`) is authored and ready for container verification. The other 13 lessons and 12 labs remain intentionally not ready.
 - Security/RE course: existing content, IDs, and saved progress are preserved; display naming is aligned with the new split.
 - Environment note: browser-side simulator tasks can run without a native toolchain. Real executable/C-interop labs require Linux x86-64 with GAS/GCC/binutils/GDB; Docker, WSL, NASM, and GCC are currently unavailable on this host, so those checks remain blocked rather than claimed.

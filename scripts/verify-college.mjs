@@ -313,7 +313,22 @@ try {
   assert.deepEqual(X86_ASSEMBLY_UNITS[2].labIds, ["asm-w09-lab", "asm-w10-lab", "asm-w11-lab"]);
   assert.deepEqual(X86_ASSEMBLY_UNITS[3].lessonIds, ["asm-w13", "asm-w14", "asm-w15"]);
   assert.deepEqual(X86_ASSEMBLY_UNITS[3].labIds, ["asm-w13-lab", "asm-w14-lab", "asm-w15-lab"]);
-  assert.equal(X86_ASSEMBLY_LESSONS.every(lesson => isCollegeLessonReady(lesson) === false), true, "lessons start as placeholders");
+  assert.equal(isCollegeLessonReady(X86_ASSEMBLY_LESSONS.find(lesson => lesson.id === "asm-w01")), true, "Week 1 lesson is authored and ready");
+  assert.equal(X86_ASSEMBLY_LESSONS.filter(lesson => lesson.id !== "asm-w01").every(lesson => isCollegeLessonReady(lesson) === false), true, "remaining lessons start as placeholders");
+  const asmW01 = X86_ASSEMBLY_LESSONS.find(lesson => lesson.id === "asm-w01");
+  assert.equal(asmW01.quiz.length, 8, "Week 1 lesson has 8 quiz questions");
+  assert.equal(asmW01.q.length, asmW01.quiz.length, "Week 1 q tuples align with quiz");
+  for (let i = 0; i < asmW01.quiz.length; i++) {
+    const entry = asmW01.quiz[i];
+    assert.equal(entry.id, `asm-w01-q${i}`);
+    assert.ok(Number.isInteger(entry.answer) && entry.answer >= 0 && entry.answer < entry.options.length, `${entry.id} answer index is valid`);
+    assert.deepEqual(asmW01.q[i], [entry.prompt, entry.options, entry.answer, entry.explanation], `asm-w01 q and quiz stay in sync at ${i}`);
+  }
+  assert.equal(asmW01.tasks.length, 3, "Week 1 lesson has three practice tasks");
+  for (const task of asmW01.tasks) {
+    const result = evaluateLessonTask(task, task.solution);
+    assert.equal(result.passed, true, `${task.id} solution should pass`);
+  }
   assert.equal(isCollegeLabReady(X86_ASSEMBLY_LABS.find(lab => lab.id === "asm-w01-lab")), true, "Week 1 lab is authored and ready");
   assert.equal(X86_ASSEMBLY_LABS.filter(lab => lab.id !== "asm-w01-lab").every(lab => isCollegeLabReady(lab) === false), true, "remaining labs start as placeholders");
   assert.equal(X86_ASSEMBLY_ASSESSMENT_PLAN.defaultAction, "capstone");
@@ -338,7 +353,7 @@ try {
   assert.equal(elements.get("nav").children.length, 4, "assembly navigation is grouped into 4 units");
   assert.doesNotMatch(elements.get("title").textContent, /\bundefined\b/);
   assert.doesNotMatch(elements.get("view").textContent, /\bundefined\b/);
-  assert.match(elements.get("stats").textContent, /Lessons: 0\/0 authored/);
+  assert.match(elements.get("stats").textContent, /Lessons: 0\/1 authored/);
   assert.match(elements.get("stats").textContent, /Labs: 0\/1 verified/);
   const unitButtons = index => descendants(elements.get("nav").children[index])
     .filter(node => node.tagName === "BUTTON")
@@ -367,10 +382,19 @@ try {
   asmUI.open(0);
   assert.match(elements.get("view").textContent, /asm-w01/);
   assert.match(elements.get("view").textContent, /Introduction to Assembly Language/);
-  assert.match(elements.get("view").textContent, /placeholder/);
+  assert.match(elements.get("view").textContent, /Quiz/);
+  assert.match(elements.get("view").textContent, /Practice tasks/);
+  assert.match(elements.get("view").textContent, /Lab tie-in/);
+  assert.match(elements.get("view").textContent, /asm-w01-lab/);
+  assert.doesNotMatch(elements.get("view").textContent, /\bundefined\b/);
+  assert.doesNotMatch(elements.get("view").textContent, /placeholder/);
   let asmStored = JSON.parse(stored.get("x86-assembly"));
-  assert.equal(asmStored.lessons?.["asm-w01"], undefined, "placeholder lesson records no progress");
+  assert.equal(asmStored.lessons?.["asm-w01"]?.completed, false, "authored lesson records progress on open");
   assert.equal(stored.get("x86-college"), collegeBeforeAsm, "assembly UI never writes security progress");
+  asmUI.open("asm-w02");
+  assert.match(elements.get("view").textContent, /placeholder/);
+  asmStored = JSON.parse(stored.get("x86-assembly"));
+  assert.equal(asmStored.lessons?.["asm-w02"], undefined, "placeholder lesson records no progress");
   asmUI.open("asm-w01-lab");
   assert.match(elements.get("view").textContent, /First Assembly Program/);
   assert.match(elements.get("view").textContent, /Pinned container/);
@@ -415,7 +439,7 @@ try {
   console.log("PASS college route: overview and first lesson render without undefined");
   console.log("PASS college route: unit-grouped navigation and isolated reset");
   console.log("PASS college data: 14 units / 28 lessons / 18 labs and golden task solutions pass");
-  console.log("PASS assembly course: 4 units / 14 lessons / 13 labs, locked IDs, milestones, placeholders, and progress isolation");
+  console.log("PASS assembly course: 4 units / 14 lessons / 13 labs, locked IDs, milestones, Week 1 content, and progress isolation");
   console.log("PASS simulator smoke: 32-bit writes zero-extend and MOV preserves flags");
   console.log("BLOCKED container: Lab 1 self-check and simulator differential smoke require pinned Linux container on Docker-capable x86-64 host/CI");
 } finally {

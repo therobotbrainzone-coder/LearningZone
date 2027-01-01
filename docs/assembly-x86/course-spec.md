@@ -1,6 +1,6 @@
 # College x86-64 Assembly - locked course specification
 
-Status: **locked curriculum outline; shell and compatibility refactor landed; Week 1 lab authored; remaining lesson/lab content not authored yet.**
+Status: **locked curriculum outline; shell and compatibility refactor landed; Week 1 lesson and lab authored; remaining lesson/lab content not authored yet.**
 
 This specification is the authoritative source for the new LearningZone course **College x86-64 Assembly**. It adapts the CS 101 Assembly Language and Computer Organization outline to the repository's existing GAS Intel syntax, Linux x86-64 lab environment, and System V AMD64 calling convention. Do not replace these choices with NASM or Windows x64 in this course.
 
